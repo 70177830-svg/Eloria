@@ -58,61 +58,80 @@
         <p class="section-subtitle">Take a moment to review. Does everything look lovely?</p>
       </div>
 
-      <!-- ==================== PUBLISHED CELEBRATION BANNER ==================== -->
-      <section id="published-banner" class="published-banner" aria-live="polite">
-        <div style="font-size: 2rem; margin-bottom: 6px;">🎉✨🌸</div>
-        <h2 style="font-size: 2rem; margin-bottom: 6px;">Your Portfolio Is Live! 🎉</h2>
-        <p style="color: var(--plum-muted);">Share your link with the world.</p>
-
-        <div class="share-link-box">
-          <span id="published-share-url" class="share-link-text">http://localhost:3000/p/ayesha-khan</span>
-          <button id="copy-published-btn" type="button" class="btn btn-primary btn-sm">Copy Link 🔗</button>
-        </div>
-
-        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-          <a id="view-live-link" href="/p/ayesha-khan" class="btn btn-secondary btn-sm">View Live Page 👀</a>
-          <a href="/dashboard" class="btn btn-lavender btn-sm">Go to My Portfolio 🌸</a>
-        </div>
-      </section>
-
-      <!-- ==================== PREVIEW CONTROLS BAR ==================== -->
-      <div class="preview-toolbar">
-        <!-- Quick template switcher -->
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span style="font-size: 0.84rem; font-weight: 600; color: var(--plum-muted);">Style:</span>
-          <div class="segmented-control" role="group" aria-label="Switch template">
-            <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="blossom">Blossom 🌸</button>
-            <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="lavender">Lavender 💜</button>
-            <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="petal">Petal 🤍</button>
-          </div>
-        </div>
-
-        <!-- Desktop / Mobile viewport switch -->
-        <div class="segmented-control" role="group" aria-label="Viewport size">
-          <button id="view-desktop-btn" type="button" class="segmented-btn active">💻 Desktop</button>
-          <button id="view-mobile-btn" type="button" class="segmented-btn">📱 Mobile</button>
-        </div>
-
-        <!-- Edit & Publish Actions -->
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <a href="/create" class="btn btn-secondary btn-sm">Edit Details ✏️</a>
-          <button id="publish-btn" type="button" class="btn btn-primary">Publish My Portfolio 🚀</button>
-        </div>
+      <!-- Loading state -->
+      <div id="preview-loading" class="loading-card">
+        <div style="font-size: 2rem; margin-bottom: 8px;">✨</div>
+        <p>Preparing your portfolio preview…</p>
       </div>
 
-      <!-- ==================== LIVE PORTFOLIO FRAME ==================== -->
-      <div id="preview-shell" class="preview-browser-shell">
-        <div class="preview-browser-topbar">
-          <div class="browser-dots" style="margin: 0;">
-            <span class="browser-dot dot-rose"></span>
-            <span class="browser-dot dot-lavender"></span>
-            <span class="browser-dot dot-blush"></span>
+      <!-- Empty state for brand new students -->
+      <div id="preview-empty" class="empty-state-card" style="display: none;">
+        <div style="font-size: 2.4rem; margin-bottom: 10px;">🌸</div>
+        <h2 style="font-size: 1.85rem; margin-bottom: 10px;">Let's Add Your Story First 📝</h2>
+        <p style="color: var(--plum-muted); max-width: 480px; margin: 0 auto 24px;">
+          Fill out your details on the Create Portfolio page and click Save &amp; Continue 💖 to see your live preview here!
+        </p>
+        <a href="/create" class="btn btn-primary btn-lg">Create My Portfolio 💖</a>
+      </div>
+
+      <!-- Main Preview Area -->
+      <div id="preview-content" style="display: none;">
+        <!-- ==================== PUBLISHED CELEBRATION BANNER ==================== -->
+        <section id="published-banner" class="published-banner" aria-live="polite">
+          <div style="font-size: 2rem; margin-bottom: 6px;">🎉✨🌸</div>
+          <h2 style="font-size: 2rem; margin-bottom: 6px;">Your Portfolio Is Live! 🎉</h2>
+          <p style="color: var(--plum-muted);">Share your link with the world.</p>
+
+          <div class="share-link-box">
+            <span id="published-share-url" class="share-link-text"></span>
+            <button id="copy-published-btn" type="button" class="btn btn-primary btn-sm">Copy Link 🔗</button>
           </div>
-          <span id="preview-url-bar" class="browser-url-pill" style="margin: 0;">localhost:3000/p/ayesha-khan</span>
-          <span class="chip" style="padding: 3px 11px; font-size: 0.74rem;">Live Preview ✨</span>
+
+          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+            <a id="view-live-link" href="#" class="btn btn-secondary btn-sm">View Live Page 👀</a>
+            <a href="/dashboard" class="btn btn-lavender btn-sm">Go to My Portfolio 🌸</a>
+          </div>
+        </section>
+
+        <!-- ==================== PREVIEW CONTROLS BAR ==================== -->
+        <div class="preview-toolbar">
+          <!-- Quick template switcher -->
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="font-size: 0.84rem; font-weight: 600; color: var(--plum-muted);">Style:</span>
+            <div class="segmented-control" role="group" aria-label="Switch template">
+              <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="blossom">Blossom 🌸</button>
+              <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="lavender">Lavender 💜</button>
+              <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="petal">Petal 🤍</button>
+            </div>
+          </div>
+
+          <!-- Desktop / Mobile viewport switch -->
+          <div class="segmented-control" role="group" aria-label="Viewport size">
+            <button id="view-desktop-btn" type="button" class="segmented-btn active">💻 Desktop</button>
+            <button id="view-mobile-btn" type="button" class="segmented-btn">📱 Mobile</button>
+          </div>
+
+          <!-- Edit & Publish Actions -->
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <a href="/create" class="btn btn-secondary btn-sm">Edit Details ✏️</a>
+            <button id="publish-btn" type="button" class="btn btn-primary">Publish My Portfolio 🚀</button>
+          </div>
         </div>
 
-        <div id="preview-mount"></div>
+        <!-- ==================== LIVE PORTFOLIO FRAME ==================== -->
+        <div id="preview-shell" class="preview-browser-shell">
+          <div class="preview-browser-topbar">
+            <div class="browser-dots" style="margin: 0;">
+              <span class="browser-dot dot-rose"></span>
+              <span class="browser-dot dot-lavender"></span>
+              <span class="browser-dot dot-blush"></span>
+            </div>
+            <span id="preview-url-bar" class="browser-url-pill" style="margin: 0;"></span>
+            <span id="preview-status-chip" class="chip" style="padding: 3px 11px; font-size: 0.74rem;">Draft Preview ✨</span>
+          </div>
+
+          <div id="preview-mount"></div>
+        </div>
       </div>
     </div>
   </main>
@@ -126,9 +145,14 @@
 
   <script src="/js/data.js"></script>
   <script>
+    const loadingEl = document.getElementById('preview-loading');
+    const emptyEl = document.getElementById('preview-empty');
+    const contentEl = document.getElementById('preview-content');
+
     const previewMount = document.getElementById('preview-mount');
     const previewShell = document.getElementById('preview-shell');
     const previewUrlBar = document.getElementById('preview-url-bar');
+    const previewStatusChip = document.getElementById('preview-status-chip');
     const publishedBanner = document.getElementById('published-banner');
     const publishedShareUrl = document.getElementById('published-share-url');
     const viewLiveLink = document.getElementById('view-live-link');
@@ -138,16 +162,29 @@
     const mobileBtn = document.getElementById('view-mobile-btn');
     const tplBtns = document.querySelectorAll('.tpl-switch-btn');
 
-    let portfolio = loadPortfolio();
+    let portfolio = null;
 
     function renderPreview() {
+      if (!portfolio) return;
       const activeTpl = portfolio.template || 'blossom';
       previewMount.innerHTML = renderPortfolioHTML(portfolio, activeTpl);
 
       const url = getShareUrl(portfolio);
       previewUrlBar.textContent = url.replace(/^https?:\/\//, '');
       publishedShareUrl.textContent = url;
-      viewLiveLink.href = `/p/${portfolio.slug || 'ayesha-khan'}`;
+      viewLiveLink.href = `/p/${portfolio.slug}`;
+
+      if (portfolio.published) {
+        publishedBanner.classList.add('visible');
+        publishBtn.textContent = 'Unpublish (Make Draft) 🌷';
+        publishBtn.className = 'btn btn-lavender btn-sm';
+        previewStatusChip.textContent = 'Live & Published 🎉';
+      } else {
+        publishedBanner.classList.remove('visible');
+        publishBtn.textContent = 'Publish My Portfolio 🚀';
+        publishBtn.className = 'btn btn-primary';
+        previewStatusChip.textContent = 'Private Draft ✨';
+      }
 
       tplBtns.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tpl === activeTpl);
@@ -155,10 +192,17 @@
     }
 
     tplBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        portfolio = savePortfolio({ template: btn.dataset.tpl });
-        renderPreview();
-        showToast(`Previewing ${TEMPLATE_INFO[btn.dataset.tpl].name}`);
+      btn.addEventListener('click', async () => {
+        if (!portfolio) return;
+        const chosen = btn.dataset.tpl;
+        const res = await updateMyTemplate(chosen);
+        if (res.ok && res.data?.portfolio) {
+          portfolio = res.data.portfolio;
+          renderPreview();
+          showToast(`Saved! ${TEMPLATE_INFO[chosen].name} 💖`);
+        } else {
+          showToast(res.data?.error || 'Oops, couldn\'t switch template right now 🌸');
+        }
       });
     });
 
@@ -174,18 +218,50 @@
       desktopBtn.classList.remove('active');
     });
 
-    publishBtn.addEventListener('click', () => {
-      portfolio = savePortfolio({ published: true });
-      publishedBanner.classList.add('visible');
-      publishedBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('Your portfolio is live! 🎉');
+    publishBtn.addEventListener('click', async () => {
+      if (!portfolio) return;
+      const nextPublished = !portfolio.published;
+      publishBtn.disabled = true;
+      const res = await updateMyPublishStatus(nextPublished);
+      publishBtn.disabled = false;
+
+      if (res.ok && res.data?.portfolio) {
+        portfolio = res.data.portfolio;
+        renderPreview();
+        if (portfolio.published) {
+          publishedBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Your portfolio is live! 🎉');
+        } else {
+          showToast('Portfolio moved back to draft 🌸');
+        }
+      } else {
+        showToast(res.data?.error || 'Oops, couldn\'t update publish status right now 🌸');
+      }
     });
 
     copyPublishedBtn.addEventListener('click', () => {
-      copyShareLink(copyPublishedBtn, getShareUrl(portfolio));
+      if (portfolio) copyShareLink(copyPublishedBtn, getShareUrl(portfolio));
     });
 
-    renderPreview();
+    async function initPreviewPage() {
+      const res = await fetchMyPortfolio();
+      if (res.status === 401) {
+        window.location.href = '/login?next=/preview&reason=auth';
+        return;
+      }
+
+      loadingEl.style.display = 'none';
+      if (!res.ok || !res.data?.exists || !res.data?.portfolio) {
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      portfolio = res.data.portfolio;
+      contentEl.style.display = 'block';
+      renderPreview();
+    }
+
+    initPreviewPage();
   </script>
 </body>
 </html>

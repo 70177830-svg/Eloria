@@ -1,13 +1,16 @@
 // ============================================================
-// Eloria — Shared Client-Side Sample Data & UI Helpers
-// Stores sample student data ("Ayesha Khan") in localStorage
-// so you can click through every page smoothly before we add
-// a real database, login, and AI in later steps.
+// Eloria — Shared Client-Side API Helpers, Auth Sync & Renderer
+// Connects every page to Neon Auth & Neon PostgreSQL via
+// Eloria's Express API routes (no localStorage data leaks).
 // ============================================================
 
-const STORAGE_KEY = 'eloria_portfolio_v1';
+// Clear any legacy localStorage demo key so student data never mixes
+try {
+  localStorage.removeItem('eloria_portfolio_v1');
+} catch (_) {}
 
-// Default sample student portfolio (Ayesha Khan)
+// Built-in sample portfolio (Ayesha Khan) — used ONLY when a student
+// explicitly clicks "Fill with Sample Data" or views /p/ayesha-khan
 const DEFAULT_PORTFOLIO = {
   slug: 'ayesha-khan',
   template: 'blossom', // 'blossom' | 'lavender' | 'petal'
@@ -96,6 +99,33 @@ const TEMPLATE_INFO = {
   }
 };
 
+// Create a clean blank starting state for a new student
+function createEmptyPortfolio(defaultName = '') {
+  const preferredTpl = (() => {
+    try {
+      const t = sessionStorage.getItem('eloria_preferred_template');
+      return TEMPLATE_INFO[t] ? t : 'blossom';
+    } catch (_) {
+      return 'blossom';
+    }
+  })();
+
+  return {
+    slug: defaultName ? slugify(defaultName) : '',
+    template: preferredTpl,
+    published: false,
+    fullName: defaultName || '',
+    tagline: '',
+    bio: '',
+    email: '',
+    photo: '',
+    education: [{ degree: '', institute: '', dates: '' }],
+    skills: [],
+    projects: [{ title: '', description: '', tools: '', link: '' }],
+    experience: []
+  };
+}
+
 // Safely escape text before inserting into HTML
 function escapeHtml(text) {
   if (!text) return '';
@@ -109,54 +139,103 @@ function escapeHtml(text) {
 
 // Create a clean URL slug from a student's name (e.g. "Ayesha Khan" -> "ayesha-khan")
 function slugify(name) {
-  return (name || 'ayesha-khan')
+  return String(name || '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'ayesha-khan';
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
 }
 
 // Get initials for the cute circular avatar when no photo is uploaded
 function getInitials(name) {
-  const parts = (name || 'AK').trim().split(/\s+/);
+  const cleaned = String(name || '').trim();
+  if (!cleaned) return '🌸';
+  const parts = cleaned.split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-// Load saved portfolio from localStorage, falling back to Ayesha Khan sample data
-function loadPortfolio() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_PORTFOLIO);
-    const parsed = JSON.parse(raw);
-    return { ...structuredClone(DEFAULT_PORTFOLIO), ...parsed };
-  } catch (err) {
-    return structuredClone(DEFAULT_PORTFOLIO);
-  }
-}
-
-// Save updated portfolio data to localStorage
-function savePortfolio(data) {
-  const updated = {
-    ...loadPortfolio(),
-    ...data,
-    slug: slugify(data.fullName || loadPortfolio().fullName)
-  };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.warn('Could not save to localStorage:', err);
-  }
-  return updated;
-}
-
 // Build the full shareable portfolio URL
 function getShareUrl(portfolio) {
-  const slug = portfolio?.slug || slugify(portfolio?.fullName || 'ayesha-khan');
+  const slug = portfolio?.slug || slugify(portfolio?.fullName || 'ayesha-khan') || 'ayesha-khan';
   return `${window.location.origin}/p/${slug}`;
 }
 
-// Show a small cute toast notification at the bottom of the screen
+// ============================================================
+// API Helpers (Neon Auth + Neon Database)
+// ============================================================
+
+async function apiRequest(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (options.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const response = await fetch(url, {
+    credentials: 'same-origin',
+    ...options,
+    headers
+  });
+
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data };
+}
+
+async function fetchAuthStatus() {
+  try {
+    const res = await apiRequest('/api/auth/me');
+    if (res.ok && res.data?.authenticated && res.data?.user) {
+      return res.data.user;
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function logoutUser() {
+  try {
+    await apiRequest('/api/auth/logout', { method: 'POST' });
+    sessionStorage.removeItem('eloria_preferred_template');
+  } catch (_) {}
+  showToast('Signed out! See you soon 🌸');
+  setTimeout(() => {
+    window.location.href = '/';
+  }, 450);
+}
+
+async function fetchMyPortfolio() {
+  return apiRequest('/api/portfolio');
+}
+
+async function saveMyPortfolio(payload) {
+  return apiRequest('/api/portfolio', {
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  });
+}
+
+async function updateMyTemplate(template) {
+  return apiRequest('/api/portfolio/template', {
+    method: 'PATCH',
+    body: JSON.stringify({ template })
+  });
+}
+
+async function updateMyPublishStatus(published) {
+  return apiRequest('/api/portfolio/publish', {
+    method: 'PATCH',
+    body: JSON.stringify({ published: Boolean(published) })
+  });
+}
+
+async function fetchPublicPortfolio(slug) {
+  return apiRequest(`/api/public/portfolio/${encodeURIComponent(slug)}`);
+}
+
+// ============================================================
+// UI Feedback Helpers (Toasts, Inline Alerts, Copy Link)
+// ============================================================
+
 function showToast(message) {
   let toast = document.getElementById('eloria-toast');
   if (!toast) {
@@ -170,13 +249,22 @@ function showToast(message) {
   clearTimeout(window.__eloriaToastTimer);
   window.__eloriaToastTimer = setTimeout(() => {
     toast.classList.remove('show');
-  }, 2600);
+  }, 2800);
 }
 
-// Copy a share link and temporarily update button text to "Copied! 💖"
+function setBannerMessage(el, type, message) {
+  if (!el) return;
+  if (!message) {
+    el.className = 'alert-banner';
+    el.textContent = '';
+    return;
+  }
+  el.className = `alert-banner alert-${type} visible`;
+  el.textContent = message;
+}
+
 function copyShareLink(buttonEl, customUrl) {
-  const portfolio = loadPortfolio();
-  const url = customUrl || getShareUrl(portfolio);
+  const url = customUrl || window.location.href;
 
   const finishCopy = () => {
     if (buttonEl) {
@@ -212,7 +300,45 @@ function fallbackCopy(text) {
   document.body.removeChild(input);
 }
 
-// Mobile navbar toggle (runs automatically on every page)
+// ============================================================
+// Navbar Auth Sync & Mobile Menu (runs automatically on every page)
+// ============================================================
+
+async function syncNavbarAuth() {
+  const navActions = document.querySelector('.nav-actions');
+  const mobileMenu = document.getElementById('mobile-menu');
+  if (!navActions && !mobileMenu) return;
+
+  const user = await fetchAuthStatus();
+  if (!user) return;
+
+  const isDash = window.location.pathname === '/dashboard' || window.location.pathname === '/my-portfolio';
+
+  if (navActions) {
+    navActions.innerHTML = `
+      <a href="/dashboard" class="nav-link ${isDash ? 'active' : ''}">My Portfolio 🌸</a>
+      <button type="button" class="btn btn-secondary btn-sm nav-logout-btn">Log Out</button>
+    `;
+    navActions.querySelector('.nav-logout-btn')?.addEventListener('click', logoutUser);
+  }
+
+  if (mobileMenu) {
+    const loginLink = mobileMenu.querySelector('a[href="/login"]');
+    if (loginLink) {
+      loginLink.href = '/dashboard';
+      loginLink.textContent = 'My Portfolio 🌸';
+    }
+    if (!mobileMenu.querySelector('.mobile-logout-btn')) {
+      const logoutBtn = document.createElement('button');
+      logoutBtn.type = 'button';
+      logoutBtn.className = 'btn btn-secondary mobile-logout-btn';
+      logoutBtn.textContent = 'Log Out 🌸';
+      logoutBtn.addEventListener('click', logoutUser);
+      mobileMenu.appendChild(logoutBtn);
+    }
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const toggleBtn = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -223,6 +349,8 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleBtn.textContent = isOpen ? '✕' : '☰';
     });
   }
+
+  syncNavbarAuth();
 });
 
 // ============================================================
@@ -318,10 +446,12 @@ function renderPortfolioHTML(portfolio, templateOverride) {
         </aside>
 
         <div class="pf-main">
-          <section class="pf-section">
-            <h2 class="pf-section-title">About Me 🌷</h2>
-            <p class="pf-project-desc" style="font-size: 0.98rem;">${escapeHtml(portfolio.bio)}</p>
-          </section>
+          ${portfolio.bio ? `
+            <section class="pf-section">
+              <h2 class="pf-section-title">About Me 🌷</h2>
+              <p class="pf-project-desc" style="font-size: 0.98rem;">${escapeHtml(portfolio.bio)}</p>
+            </section>
+          ` : ''}
 
           ${projectsHtml ? `
             <section class="pf-section">
@@ -349,10 +479,12 @@ function renderPortfolioHTML(portfolio, templateOverride) {
           </div>
         </header>
 
-        <section class="pf-section">
-          <h2 class="pf-section-title">About 🌷</h2>
-          <p class="pf-bio">${escapeHtml(portfolio.bio)}</p>
-        </section>
+        ${portfolio.bio ? `
+          <section class="pf-section">
+            <h2 class="pf-section-title">About 🌷</h2>
+            <p class="pf-bio">${escapeHtml(portfolio.bio)}</p>
+          </section>
+        ` : ''}
 
         ${projectsHtml ? `
           <section class="pf-section">
@@ -389,7 +521,7 @@ function renderPortfolioHTML(portfolio, templateOverride) {
         ${avatarHtml}
         <h1 class="pf-name">${escapeHtml(portfolio.fullName)} 🌸</h1>
         ${portfolio.tagline ? `<p class="pf-tagline">${escapeHtml(portfolio.tagline)}</p>` : ''}
-        <p class="pf-bio">${escapeHtml(portfolio.bio)}</p>
+        ${portfolio.bio ? `<p class="pf-bio">${escapeHtml(portfolio.bio)}</p>` : ''}
         ${emailHtml}
       </header>
 

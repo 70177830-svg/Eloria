@@ -44,64 +44,89 @@
 
   <main class="section" style="padding-top: 44px;">
     <div class="container">
-      <!-- ==================== WELCOME HERO CARD ==================== -->
-      <section class="dashboard-hero-card sparkle-corner">
-        <span class="deco-dot" style="top: 20px; right: 24px; font-size: 1.4rem;">🦋</span>
+      <!-- Loading state -->
+      <div id="dash-loading" class="loading-card">
+        <div style="font-size: 2rem; margin-bottom: 8px;">🌸</div>
+        <p>Loading your personal dashboard…</p>
+      </div>
 
-        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px;">
-          <span class="status-pill"><span class="status-dot"></span> Live &amp; Shareable</span>
-          <span id="dash-template-chip" class="chip chip-lavender">Template: Blossom 🌸</span>
-        </div>
-
-        <h1 id="dash-welcome-heading" style="font-size: clamp(1.9rem, 4vw, 2.65rem); margin-bottom: 8px;">
-          Welcome back, Ayesha Khan 🌸
+      <!-- Empty state for newly signed-up students -->
+      <section id="dash-empty" class="empty-state-card" style="display: none;">
+        <div style="font-size: 2.5rem; margin-bottom: 10px;">🌷✨</div>
+        <h1 id="dash-empty-heading" style="font-size: clamp(1.85rem, 4vw, 2.5rem); margin-bottom: 10px;">
+          Welcome to Eloria 🌸
         </h1>
-        <p style="color: var(--plum-muted); max-width: 620px;">
-          Your student portfolio is blooming and ready to share. Update your projects, try a new template, or copy your link anytime.
+        <p style="color: var(--plum-muted); max-width: 540px; margin: 0 auto 26px;">
+          You're all signed in! Let's create your student portfolio — add your bio, education, skills, and projects in just a few cozy minutes.
         </p>
-
-        <!-- Primary Dashboard Action Buttons -->
-        <div class="dashboard-actions">
-          <a href="/create" class="btn btn-primary">Edit Details ✏️</a>
-          <a href="/templates" class="btn btn-secondary">Change Template 🎀</a>
-          <a id="dash-live-btn" href="/p/ayesha-khan" class="btn btn-lavender">View Live Page 👀</a>
-          <button id="dash-copy-btn" type="button" class="btn btn-secondary">Copy Link 🔗</button>
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <a href="/create" class="btn btn-primary btn-lg">Create My Portfolio 💖</a>
+          <a href="/templates" class="btn btn-secondary btn-lg">Explore Templates 🎀</a>
         </div>
       </section>
 
-      <!-- ==================== PORTFOLIO SUMMARY GRID ==================== -->
-      <div class="grid-2">
-        <!-- Left Card: Shareable Link & Snapshot -->
-        <article class="card">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
-            <h2 style="font-size: 1.4rem;">Your Shareable Link 🔗</h2>
-            <a href="/preview" class="btn btn-ghost btn-sm">Open Preview 👀</a>
+      <!-- Main Dashboard Content -->
+      <div id="dash-content" style="display: none;">
+        <!-- ==================== WELCOME HERO CARD ==================== -->
+        <section class="dashboard-hero-card sparkle-corner">
+          <span class="deco-dot" style="top: 20px; right: 24px; font-size: 1.4rem;">🦋</span>
+
+          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px;">
+            <span id="dash-status-pill" class="status-pill"><span class="status-dot"></span> Live &amp; Shareable</span>
+            <span id="dash-template-chip" class="chip chip-lavender">Template: Blossom 🌸</span>
           </div>
 
-          <div style="background: var(--cream-white); border: 1.5px solid var(--border-pink); border-radius: 16px; padding: 16px; margin-bottom: 20px;">
-            <p style="font-size: 0.78rem; color: var(--plum-muted); margin-bottom: 6px;">Public portfolio address</p>
-            <p id="dash-share-url" class="share-link-text" style="font-weight: 600; color: var(--rose-deep);">http://localhost:3000/p/ayesha-khan</p>
-          </div>
+          <h1 id="dash-welcome-heading" style="font-size: clamp(1.9rem, 4vw, 2.65rem); margin-bottom: 8px;">
+            Welcome back 🌸
+          </h1>
+          <p id="dash-welcome-subtext" style="color: var(--plum-muted); max-width: 620px;">
+            Your student portfolio is blooming and ready to share. Update your projects, try a new template, or copy your link anytime.
+          </p>
 
-          <!-- Student Mini Card -->
-          <div style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--blush-soft); border: 1px solid var(--border-pink);">
-            <div id="dash-avatar" class="avatar-circle" style="margin: 0; width: 62px; height: 62px; font-size: 1.35rem;">AK</div>
-            <div>
-              <strong id="dash-student-name" style="font-family: var(--font-heading); font-size: 1.2rem; display: block;">Ayesha Khan</strong>
-              <span id="dash-student-degree" style="font-size: 0.86rem; color: var(--plum-muted);">BS Computer Science</span>
+          <!-- Primary Dashboard Action Buttons -->
+          <div class="dashboard-actions">
+            <a href="/create" class="btn btn-primary">Edit Details ✏️</a>
+            <a href="/templates" class="btn btn-secondary">Change Template 🎀</a>
+            <a id="dash-live-btn" href="#" class="btn btn-lavender">View Live Page 👀</a>
+            <button id="dash-copy-btn" type="button" class="btn btn-secondary">Copy Link 🔗</button>
+            <button id="dash-publish-btn" type="button" class="btn btn-secondary">Publish 🚀</button>
+          </div>
+        </section>
+
+        <!-- ==================== PORTFOLIO SUMMARY GRID ==================== -->
+        <div class="grid-2">
+          <!-- Left Card: Shareable Link & Snapshot -->
+          <article class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+              <h2 style="font-size: 1.4rem;">Your Shareable Link 🔗</h2>
+              <a href="/preview" class="btn btn-ghost btn-sm">Open Preview 👀</a>
             </div>
-          </div>
-        </article>
 
-        <!-- Right Card: Sections Included -->
-        <article class="card">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
-            <h2 style="font-size: 1.4rem;">Portfolio Overview 🌷</h2>
-            <a href="/create" class="btn btn-ghost btn-sm">Update ✏️</a>
-          </div>
+            <div style="background: var(--cream-white); border: 1.5px solid var(--border-pink); border-radius: 16px; padding: 16px; margin-bottom: 20px;">
+              <p id="dash-link-label" style="font-size: 0.78rem; color: var(--plum-muted); margin-bottom: 6px;">Public portfolio address</p>
+              <p id="dash-share-url" class="share-link-text" style="font-weight: 600; color: var(--rose-deep);"></p>
+            </div>
 
-          <div id="dash-overview-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
-        </article>
+            <!-- Student Mini Card -->
+            <div style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--blush-soft); border: 1px solid var(--border-pink);">
+              <div id="dash-avatar" class="avatar-circle" style="margin: 0; width: 62px; height: 62px; font-size: 1.35rem;">🌸</div>
+              <div>
+                <strong id="dash-student-name" style="font-family: var(--font-heading); font-size: 1.2rem; display: block;"></strong>
+                <span id="dash-student-degree" style="font-size: 0.86rem; color: var(--plum-muted);"></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right Card: Sections Included -->
+          <article class="card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+              <h2 style="font-size: 1.4rem;">Portfolio Overview 🌷</h2>
+              <a href="/create" class="btn btn-ghost btn-sm">Update ✏️</a>
+            </div>
+
+            <div id="dash-overview-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+          </article>
+        </div>
       </div>
     </div>
   </main>
@@ -115,48 +140,117 @@
 
   <script src="/js/data.js"></script>
   <script>
-    const portfolio = loadPortfolio();
-    const tplInfo = TEMPLATE_INFO[portfolio.template] || TEMPLATE_INFO.blossom;
-    const shareUrl = getShareUrl(portfolio);
-    const livePath = `/p/${portfolio.slug || 'ayesha-khan'}`;
+    const loadingEl = document.getElementById('dash-loading');
+    const emptyEl = document.getElementById('dash-empty');
+    const contentEl = document.getElementById('dash-content');
+    const publishBtn = document.getElementById('dash-publish-btn');
+    const copyBtn = document.getElementById('dash-copy-btn');
 
-    // Populate Welcome heading & metadata
-    document.getElementById('dash-welcome-heading').textContent = `Welcome back, ${portfolio.fullName || 'Ayesha Khan'} 🌸`;
-    document.getElementById('dash-template-chip').textContent = `Template: ${tplInfo.name}`;
-    document.getElementById('dash-live-btn').href = livePath;
-    document.getElementById('dash-share-url').textContent = shareUrl;
-    document.getElementById('dash-student-name').textContent = portfolio.fullName || 'Ayesha Khan';
+    let portfolio = null;
 
-    const firstDegree = portfolio.education?.[0]?.degree || 'BS Computer Science';
-    const firstInstitute = portfolio.education?.[0]?.institute ? ` · ${portfolio.education[0].institute}` : '';
-    document.getElementById('dash-student-degree').textContent = firstDegree + firstInstitute;
+    function renderDashboard() {
+      if (!portfolio) return;
+      const tplInfo = TEMPLATE_INFO[portfolio.template] || TEMPLATE_INFO.blossom;
+      const shareUrl = getShareUrl(portfolio);
+      const livePath = `/p/${portfolio.slug}`;
 
-    const dashAvatar = document.getElementById('dash-avatar');
-    if (portfolio.photo) {
-      dashAvatar.innerHTML = `<img src="${escapeHtml(portfolio.photo)}" alt="${escapeHtml(portfolio.fullName)}">`;
-    } else {
-      dashAvatar.textContent = getInitials(portfolio.fullName);
+      const statusPill = document.getElementById('dash-status-pill');
+      const welcomeSubtext = document.getElementById('dash-welcome-subtext');
+      const linkLabel = document.getElementById('dash-link-label');
+
+      if (portfolio.published) {
+        statusPill.className = 'status-pill';
+        statusPill.innerHTML = '<span class="status-dot"></span> Live &amp; Shareable';
+        welcomeSubtext.textContent = 'Your student portfolio is blooming and ready to share. Update your projects, try a new template, or copy your link anytime.';
+        linkLabel.textContent = 'Public portfolio address (Live 🎉)';
+        publishBtn.textContent = 'Set as Draft 🌷';
+      } else {
+        statusPill.className = 'status-pill draft';
+        statusPill.innerHTML = '<span class="status-dot"></span> Private Draft (Only Visible to You)';
+        welcomeSubtext.textContent = 'Your portfolio is safely saved as a private draft. Preview it and click Publish whenever you are ready to share your link!';
+        linkLabel.textContent = 'Your reserved portfolio address (publish to share)';
+        publishBtn.textContent = 'Publish Now 🚀';
+      }
+
+      document.getElementById('dash-welcome-heading').textContent = `Welcome back, ${portfolio.fullName} 🌸`;
+      document.getElementById('dash-template-chip').textContent = `Template: ${tplInfo.name}`;
+      document.getElementById('dash-live-btn').href = livePath;
+      document.getElementById('dash-share-url').textContent = shareUrl;
+      document.getElementById('dash-student-name').textContent = portfolio.fullName;
+
+      const firstDegree = portfolio.education?.[0]?.degree || portfolio.tagline || 'Student Portfolio';
+      const firstInstitute = portfolio.education?.[0]?.institute ? ` · ${portfolio.education[0].institute}` : '';
+      document.getElementById('dash-student-degree').textContent = firstDegree + firstInstitute;
+
+      const dashAvatar = document.getElementById('dash-avatar');
+      if (portfolio.photo) {
+        dashAvatar.innerHTML = `<img src="${escapeHtml(portfolio.photo)}" alt="${escapeHtml(portfolio.fullName)}">`;
+      } else {
+        dashAvatar.textContent = getInitials(portfolio.fullName);
+      }
+
+      const overviewItems = [
+        { label: 'About You 🌷', value: portfolio.bio ? 'Bio & intro ready' : 'Add your short bio' },
+        { label: 'Education 🎓', value: `${(portfolio.education || []).length} entry(ies)` },
+        { label: 'Skills 💡', value: `${(portfolio.skills || []).length} skill(s) added` },
+        { label: 'Projects 💻', value: `${(portfolio.projects || []).length} project(s) showcased` },
+        { label: 'Experience 🌟', value: `${(portfolio.experience || []).length} role(s) listed` }
+      ];
+
+      document.getElementById('dash-overview-list').innerHTML = overviewItems.map(item => `
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: var(--cream-white); border: 1px solid var(--border-pink);">
+          <span style="font-weight: 600; font-size: 0.92rem;">${item.label}</span>
+          <span class="chip chip-lavender" style="font-size: 0.78rem;">${escapeHtml(item.value)}</span>
+        </div>
+      `).join('');
     }
 
-    // Populate section summary rows
-    const overviewItems = [
-      { label: 'About You 🌷', value: portfolio.bio ? 'Bio & intro ready' : 'Add your short bio' },
-      { label: 'Education 🎓', value: `${(portfolio.education || []).length} entry(ies)` },
-      { label: 'Skills 💡', value: `${(portfolio.skills || []).length} skills added` },
-      { label: 'Projects 💻', value: `${(portfolio.projects || []).length} projects showcased` },
-      { label: 'Experience 🌟', value: `${(portfolio.experience || []).length} role(s) listed` }
-    ];
+    copyBtn.addEventListener('click', () => {
+      if (portfolio) copyShareLink(copyBtn, getShareUrl(portfolio));
+    });
 
-    document.getElementById('dash-overview-list').innerHTML = overviewItems.map(item => `
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: var(--cream-white); border: 1px solid var(--border-pink);">
-        <span style="font-weight: 600; font-size: 0.92rem;">${item.label}</span>
-        <span class="chip chip-lavender" style="font-size: 0.78rem;">${escapeHtml(item.value)}</span>
-      </div>
-    `).join('');
+    publishBtn.addEventListener('click', async () => {
+      if (!portfolio) return;
+      publishBtn.disabled = true;
+      const nextPublished = !portfolio.published;
+      const res = await updateMyPublishStatus(nextPublished);
+      publishBtn.disabled = false;
 
-    // Copy Link button -> shows "Copied! 💖"
-    const copyBtn = document.getElementById('dash-copy-btn');
-    copyBtn.addEventListener('click', () => copyShareLink(copyBtn, shareUrl));
+      if (res.ok && res.data?.portfolio) {
+        portfolio = res.data.portfolio;
+        renderDashboard();
+        showToast(portfolio.published ? 'Your portfolio is live! 🎉' : 'Portfolio moved back to draft 🌸');
+      } else {
+        showToast(res.data?.error || 'Oops, couldn\'t update publish status right now 🌸');
+      }
+    });
+
+    async function initDashboard() {
+      const res = await fetchMyPortfolio();
+      if (res.status === 401) {
+        window.location.href = '/login?next=/dashboard&reason=auth';
+        return;
+      }
+
+      loadingEl.style.display = 'none';
+      if (!res.ok) {
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      if (!res.data.exists || !res.data.portfolio) {
+        const displayName = res.data.user?.name ? `, ${res.data.user.name}` : '';
+        document.getElementById('dash-empty-heading').textContent = `Welcome${displayName} 🌸`;
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      portfolio = res.data.portfolio;
+      contentEl.style.display = 'block';
+      renderDashboard();
+    }
+
+    initDashboard();
   </script>
 </body>
 </html>

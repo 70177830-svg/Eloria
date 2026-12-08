@@ -208,6 +208,8 @@
   <script>
     const cards = document.querySelectorAll('.template-card');
     const selectedLabel = document.getElementById('selected-template-label');
+    let isLoggedIn = false;
+    let hasPortfolio = false;
 
     function highlightSelected(templateId) {
       cards.forEach(card => {
@@ -223,17 +225,60 @@
     }
 
     document.querySelectorAll('.select-template-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const chosen = btn.dataset.select;
-        savePortfolio({ template: chosen });
-        highlightSelected(chosen);
-        showToast(`Switched to ${TEMPLATE_INFO[chosen].name}!`);
+        try { sessionStorage.setItem('eloria_preferred_template', chosen); } catch (_) {}
+
+        if (!isLoggedIn) {
+          highlightSelected(chosen);
+          showToast(`Great pick! Sign in to save ${TEMPLATE_INFO[chosen].name} 🌸`);
+          setTimeout(() => {
+            window.location.href = '/login?next=/create&reason=auth';
+          }, 700);
+          return;
+        }
+
+        if (!hasPortfolio) {
+          highlightSelected(chosen);
+          showToast(`${TEMPLATE_INFO[chosen].name} picked! Add your story next 💖`);
+          return;
+        }
+
+        btn.disabled = true;
+        const res = await updateMyTemplate(chosen);
+        btn.disabled = false;
+
+        if (res.ok) {
+          highlightSelected(chosen);
+          showToast(`Saved! ${TEMPLATE_INFO[chosen].name} 💖`);
+        } else {
+          showToast(res.data?.error || 'Oops, couldn\'t save template right now 🌸');
+        }
       });
     });
 
-    // Initialize from saved portfolio
-    const current = loadPortfolio();
-    highlightSelected(current.template || 'blossom');
+    async function initTemplatesPage() {
+      const user = await fetchAuthStatus();
+      isLoggedIn = Boolean(user);
+
+      if (isLoggedIn) {
+        const res = await fetchMyPortfolio();
+        if (res.ok && res.data?.exists && res.data?.portfolio) {
+          hasPortfolio = true;
+          highlightSelected(res.data.portfolio.template || 'blossom');
+          return;
+        }
+      }
+
+      let preferred = 'blossom';
+      try {
+        const saved = sessionStorage.getItem('eloria_preferred_template');
+        if (TEMPLATE_INFO[saved]) preferred = saved;
+      } catch (_) {}
+      highlightSelected(preferred);
+    }
+
+    initTemplatesPage();
   </script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -52,12 +52,21 @@
       </div>
 
       <!-- Page Header -->
-      <div class="section-header" style="margin-bottom: 34px;">
+      <div class="section-header" style="margin-bottom: 30px;">
         <h1 class="section-title">Let's Build Your Story 📝</h1>
-        <p class="section-subtitle">Fill in what you're proud of - you can always edit it later.</p>
+        <p class="section-subtitle">Fill in what you're proud of — everything saves safely to your private account.</p>
       </div>
 
-      <form id="portfolio-form">
+      <!-- Loading state -->
+      <div id="create-loading" class="loading-card">
+        <div style="font-size: 2rem; margin-bottom: 8px;">🌸</div>
+        <p>Loading your portfolio details…</p>
+      </div>
+
+      <!-- Cute inline feedback alert -->
+      <div id="form-alert" class="alert-banner" role="alert" aria-live="polite"></div>
+
+      <form id="portfolio-form" style="display: none;" novalidate>
         <!-- ==================== 1. ABOUT YOU ==================== -->
         <section class="form-section-card">
           <div class="form-section-head">
@@ -73,9 +82,18 @@
               <input id="fullName" class="form-input" type="text" placeholder="Ayesha Khan" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="email">Email <span class="form-hint">(optional)</span></label>
-              <input id="email" class="form-input" type="email" placeholder="ayesha.khan@student.edu">
+              <label class="form-label" for="email">Public Contact Email <span class="form-hint">(optional)</span></label>
+              <input id="email" class="form-input" type="email" placeholder="you@student.edu">
             </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="slug">Portfolio Link Name <span class="form-hint">(optional — auto-created from your name)</span></label>
+            <div class="slug-input-wrap">
+              <span class="slug-prefix">/p/</span>
+              <input id="slug" class="form-input" type="text" placeholder="ayesha-khan" maxlength="60">
+            </div>
+            <p class="form-hint" style="margin-top: 5px;">Letters, numbers, and hyphens only — this becomes your shareable portfolio link 🔗</p>
           </div>
 
           <div class="form-group">
@@ -89,12 +107,12 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="photoInput">Profile Photo <span class="form-hint">(optional)</span></label>
+            <label class="form-label" for="photoInput">Profile Photo <span class="form-hint">(optional, under 1 MB)</span></label>
             <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-              <div id="photo-preview" class="avatar-circle" style="margin: 0; width: 64px; height: 64px; font-size: 1.35rem;">AK</div>
+              <div id="photo-preview" class="avatar-circle" style="margin: 0; width: 64px; height: 64px; font-size: 1.35rem;">🌸</div>
               <div style="flex: 1; min-width: 200px;">
-                <input id="photoInput" class="form-input" type="file" accept="image/*" style="padding: 9px 12px;">
-                <p class="form-hint" style="margin-top: 5px;">Leave blank to use a cute gradient monogram avatar.</p>
+                <input id="photoInput" class="form-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" style="padding: 9px 12px;">
+                <p class="form-hint" style="margin-top: 5px;">Small image under 1 MB (PNG, JPG, GIF, or WebP), or leave blank for a cute monogram avatar.</p>
               </div>
               <button type="button" id="clear-photo-btn" class="btn btn-ghost btn-sm" style="display: none;">Remove</button>
             </div>
@@ -145,10 +163,10 @@
 
         <!-- ==================== FORM ACTIONS ==================== -->
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
-          <button type="button" id="reset-sample-btn" class="btn btn-ghost btn-sm">Reset Sample Data (Ayesha Khan)</button>
+          <button type="button" id="fill-sample-btn" class="btn btn-ghost btn-sm">Fill Sample Ideas ✨</button>
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
-            <button type="submit" class="btn btn-primary btn-lg">Save &amp; Continue 💖</button>
+            <button id="save-continue-btn" type="submit" class="btn btn-primary btn-lg">Save &amp; Continue 💖</button>
           </div>
         </div>
       </form>
@@ -164,11 +182,19 @@
 
   <script src="/js/data.js"></script>
   <script>
-    // Load Ayesha Khan's sample data (or previously saved edits)
-    let state = loadPortfolio();
+    const MAX_PHOTO_SIZE_BYTES = 1024 * 1024; // 1 MB
+
+    let state = createEmptyPortfolio('');
+    let slugManuallyEdited = false;
+
+    const loadingEl = document.getElementById('create-loading');
+    const formEl = document.getElementById('portfolio-form');
+    const formAlertEl = document.getElementById('form-alert');
+    const saveBtn = document.getElementById('save-continue-btn');
 
     const fullNameEl = document.getElementById('fullName');
     const emailEl = document.getElementById('email');
+    const slugEl = document.getElementById('slug');
     const taglineEl = document.getElementById('tagline');
     const bioEl = document.getElementById('bio');
     const photoInputEl = document.getElementById('photoInput');
@@ -192,6 +218,9 @@
     }
 
     function renderEducation() {
+      if (!state.education.length) {
+        state.education.push({ degree: '', institute: '', dates: '' });
+      }
       educationListEl.innerHTML = state.education.map((ed, idx) => `
         <div class="repeater-item">
           <div class="repeater-item-header">
@@ -217,6 +246,10 @@
     }
 
     function renderSkills() {
+      if (!state.skills.length) {
+        skillsListEl.innerHTML = `<p class="form-hint">No skills added yet — type a skill below and click Add ✨</p>`;
+        return;
+      }
       skillsListEl.innerHTML = state.skills.map((skill, idx) => `
         <span class="skill-chip-editable">
           ${escapeHtml(skill)}
@@ -226,6 +259,9 @@
     }
 
     function renderProjects() {
+      if (!state.projects.length) {
+        state.projects.push({ title: '', description: '', tools: '', link: '' });
+      }
       projectsListEl.innerHTML = state.projects.map((pr, idx) => `
         <div class="repeater-item">
           <div class="repeater-item-header">
@@ -290,13 +326,11 @@
       `).join('');
     }
 
-    // Remove helpers
     window.removeEducation = (idx) => { state.education.splice(idx, 1); renderEducation(); };
     window.removeSkill = (idx) => { state.skills.splice(idx, 1); renderSkills(); };
     window.removeProject = (idx) => { state.projects.splice(idx, 1); renderProjects(); };
     window.removeExperience = (idx) => { state.experience.splice(idx, 1); renderExperience(); };
 
-    // Add buttons
     document.getElementById('add-education-btn').addEventListener('click', () => {
       state.education.push({ degree: '', institute: '', dates: '' });
       renderEducation();
@@ -328,14 +362,31 @@
       }
     });
 
-    // Optional local photo preview (kept in browser only)
+    // Optional profile photo (strictly under 1 MB)
     photoInputEl.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      setBannerMessage(formAlertEl, '', '');
+
+      if (!/^image\/(png|jpeg|jpg|gif|webp)$/.test(file.type)) {
+        photoInputEl.value = '';
+        setBannerMessage(formAlertEl, 'error', 'Oops, please pick a PNG, JPG, GIF, or WebP image 🌸');
+        showToast('Please choose a PNG, JPG, GIF, or WebP image 🌸');
+        return;
+      }
+
+      if (file.size > MAX_PHOTO_SIZE_BYTES) {
+        photoInputEl.value = '';
+        setBannerMessage(formAlertEl, 'error', 'Oops, please pick a photo smaller than 1 MB 🌸');
+        showToast('Oops, photo must be under 1 MB 🌸');
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = () => {
         state.photo = reader.result;
         renderAvatarPreview();
+        showToast('Photo added! Looking lovely 🌸');
       };
       reader.readAsDataURL(file);
     });
@@ -346,12 +397,21 @@
       renderAvatarPreview();
     });
 
-    fullNameEl.addEventListener('input', renderAvatarPreview);
+    fullNameEl.addEventListener('input', () => {
+      renderAvatarPreview();
+      if (!slugManuallyEdited) {
+        slugEl.value = slugify(fullNameEl.value);
+      }
+    });
 
-    // Populate initial form values
+    slugEl.addEventListener('input', () => {
+      slugManuallyEdited = Boolean(slugEl.value.trim());
+    });
+
     function hydrateForm() {
       fullNameEl.value = state.fullName || '';
       emailEl.value = state.email || '';
+      slugEl.value = state.slug || slugify(state.fullName || '');
       taglineEl.value = state.tagline || '';
       bioEl.value = state.bio || '';
       renderAvatarPreview();
@@ -361,25 +421,133 @@
       renderExperience();
     }
 
-    document.getElementById('reset-sample-btn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadPortfolio();
+    // Optional inspiration button — fills form fields without auto-saving
+    document.getElementById('fill-sample-btn').addEventListener('click', () => {
+      const currentName = fullNameEl.value.trim();
+      const sample = structuredClone(DEFAULT_PORTFOLIO);
+      state = {
+        ...sample,
+        fullName: currentName || sample.fullName,
+        slug: slugify(currentName || sample.fullName),
+        email: emailEl.value.trim(),
+        template: state.template || 'blossom',
+        published: Boolean(state.published)
+      };
+      slugManuallyEdited = false;
       hydrateForm();
-      showToast('Restored Ayesha Khan sample portfolio 🌸');
+      showToast('Filled with sample ideas! Customize and click Save & Continue 💖');
     });
 
-    // Save & Continue -> Choose Template page
-    document.getElementById('portfolio-form').addEventListener('submit', (e) => {
+    // Save & Continue -> Save to Neon PostgreSQL -> Go to Choose Template page
+    formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
-      state.fullName = fullNameEl.value.trim() || 'Ayesha Khan';
-      state.email = emailEl.value.trim();
-      state.tagline = taglineEl.value.trim();
-      state.bio = bioEl.value.trim();
-      savePortfolio(state);
-      window.location.href = '/templates';
+      setBannerMessage(formAlertEl, '', '');
+
+      const fullName = fullNameEl.value.trim();
+      if (!fullName) {
+        setBannerMessage(formAlertEl, 'error', 'Oops, please fill in your name 🌸');
+        showToast('Oops, please fill in your name 🌸');
+        fullNameEl.focus();
+        fullNameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const email = emailEl.value.trim();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setBannerMessage(formAlertEl, 'error', 'Oops, please enter a valid contact email (or leave it blank) 🌸');
+        emailEl.focus();
+        emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // If student typed a skill in the input box without clicking Add, include it!
+      const pendingSkill = newSkillInput.value.trim();
+      if (pendingSkill) {
+        state.skills.push(pendingSkill);
+        newSkillInput.value = '';
+        renderSkills();
+      }
+
+      const payload = {
+        fullName,
+        email,
+        slug: slugEl.value.trim(),
+        tagline: taglineEl.value.trim(),
+        bio: bioEl.value.trim(),
+        photo: state.photo || '',
+        education: state.education,
+        skills: state.skills,
+        projects: state.projects,
+        experience: state.experience,
+        template: state.template || 'blossom',
+        published: Boolean(state.published)
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving… ✨';
+
+      try {
+        const res = await saveMyPortfolio(payload);
+        if (res.status === 401) {
+          window.location.href = '/login?next=/create&reason=auth';
+          return;
+        }
+        if (!res.ok) {
+          const errMsg = res.data?.error || 'Oops, we couldn\'t save your details. Please try again 🌸';
+          setBannerMessage(formAlertEl, 'error', errMsg);
+          showToast(errMsg);
+          formAlertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save & Continue 💖';
+          return;
+        }
+
+        state = res.data.portfolio;
+        try { sessionStorage.removeItem('eloria_preferred_template'); } catch (_) {}
+        setBannerMessage(formAlertEl, 'success', 'Saved! 💖 Taking you to pick your template…');
+        showToast('Saved! 💖');
+        setTimeout(() => {
+          window.location.href = '/templates';
+        }, 550);
+      } catch (_) {
+        setBannerMessage(formAlertEl, 'error', 'Oops, we had trouble saving right now. Please try again 🌸');
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save & Continue 💖';
+      }
     });
 
-    hydrateForm();
+    // Load the logged-in student's OWN portfolio from the database
+    async function initCreatePage() {
+      const res = await fetchMyPortfolio();
+      if (res.status === 401) {
+        window.location.href = '/login?next=/create&reason=auth';
+        return;
+      }
+      if (!res.ok) {
+        loadingEl.style.display = 'none';
+        setBannerMessage(formAlertEl, 'error', res.data?.error || 'Oops, couldn\'t load your portfolio right now 🌸');
+        formEl.style.display = 'block';
+        hydrateForm();
+        return;
+      }
+
+      if (res.data.exists && res.data.portfolio) {
+        state = {
+          ...createEmptyPortfolio(res.data.user?.name || ''),
+          ...res.data.portfolio
+        };
+        slugManuallyEdited = Boolean(res.data.portfolio.slug);
+      } else {
+        state = createEmptyPortfolio(res.data.user?.name || '');
+        slugManuallyEdited = false;
+      }
+
+      loadingEl.style.display = 'none';
+      formEl.style.display = 'block';
+      hydrateForm();
+    }
+
+    initCreatePage();
   </script>
 </body>
 </html>

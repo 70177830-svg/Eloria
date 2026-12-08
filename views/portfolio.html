@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ayesha Khan — Student Portfolio 🌸 | Eloria</title>
+  <title>Student Portfolio 🌸 | Eloria</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,19 +68,35 @@
       border-color: var(--rose-pink);
       color: var(--rose-deep);
     }
+
+    .public-draft-notice {
+      max-width: 980px;
+      margin: 0 auto 16px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--lavender-soft);
+      border: 1.5px solid var(--border-lavender);
+      color: var(--lavender-deep);
+      font-size: 0.86rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
 
   <!-- ==================== PUBLIC PORTFOLIO CONTENT ==================== -->
   <main class="public-page-shell">
-    <!-- Subtle top bar so visitors see Eloria branding & you can test all 3 templates -->
+    <!-- Subtle top bar -->
     <div class="public-mini-bar">
       <a href="/" class="brand-link" aria-label="Built with Eloria">
         <img src="/images/logo.png" alt="Eloria logo" style="height: 28px; width: auto;">
       </a>
 
-      <div class="public-tpl-links" role="group" aria-label="Try templates">
+      <div id="public-tpl-links" class="public-tpl-links" role="group" aria-label="Try templates" style="display: none;">
         <span style="color: var(--plum-muted); font-size: 0.78rem; margin-right: 4px;">Style:</span>
         <button type="button" class="public-tpl-btn" data-tpl="blossom">Blossom 🌸</button>
         <button type="button" class="public-tpl-btn" data-tpl="lavender">Lavender 💜</button>
@@ -89,12 +105,37 @@
 
       <div style="display: flex; align-items: center; gap: 8px;">
         <button id="public-copy-btn" type="button" class="btn btn-secondary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Copy Link 🔗</button>
-        <a href="/dashboard" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">My Dashboard 🌸</a>
+        <a id="public-cta-link" href="/create" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Build Yours 💖</a>
+      </div>
+    </div>
+
+    <!-- Shown only when the logged-in owner views their own unpublished draft -->
+    <div id="public-draft-notice" class="public-draft-notice">
+      <span>🌷 <strong>Draft Preview:</strong> Only you can see this page right now. Publish it from your Dashboard or Preview page to share with others!</span>
+      <a href="/preview" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Publish Page 🚀</a>
+    </div>
+
+    <!-- Loading state -->
+    <div id="public-loading" class="loading-card" style="max-width: 980px; margin: 0 auto;">
+      <div style="font-size: 2rem; margin-bottom: 8px;">🌸</div>
+      <p>Opening portfolio…</p>
+    </div>
+
+    <!-- Cute Not Found / Private state -->
+    <div id="public-not-found" class="notfound-card" style="display: none; margin: 24px auto;">
+      <div style="font-size: 2.8rem; margin-bottom: 8px;">🦋</div>
+      <h1 style="font-size: 1.85rem; margin-bottom: 10px;">Oops! This portfolio fluttered away</h1>
+      <p id="public-not-found-msg" style="color: var(--plum-muted); margin-bottom: 24px;">
+        It might still be a private draft or the link name may have changed.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="/" class="btn btn-primary">Back to Eloria 🏠</a>
+        <a href="/p/ayesha-khan" class="btn btn-secondary">View Sample Portfolio 👀</a>
       </div>
     </div>
 
     <!-- Rendered Student Portfolio -->
-    <div id="public-portfolio-mount" class="public-portfolio-card"></div>
+    <div id="public-portfolio-mount" class="public-portfolio-card" style="display: none;"></div>
   </main>
 
   <!-- ==================== FOOTER ==================== -->
@@ -107,17 +148,31 @@
   <script src="/js/data.js"></script>
   <script>
     const mount = document.getElementById('public-portfolio-mount');
+    const loadingEl = document.getElementById('public-loading');
+    const notFoundEl = document.getElementById('public-not-found');
+    const notFoundMsg = document.getElementById('public-not-found-msg');
+    const draftNoticeEl = document.getElementById('public-draft-notice');
+    const tplLinksWrap = document.getElementById('public-tpl-links');
+    const ctaLink = document.getElementById('public-cta-link');
     const copyBtn = document.getElementById('public-copy-btn');
     const tplBtns = document.querySelectorAll('.public-tpl-btn');
 
-    const portfolio = loadPortfolio();
-    const params = new URLSearchParams(window.location.search);
-    const queryTpl = params.get('template');
-    let activeTemplate = (queryTpl && TEMPLATE_INFO[queryTpl]) ? queryTpl : (portfolio.template || 'blossom');
+    let portfolio = null;
+    let activeTemplate = 'blossom';
+
+    function getSlugFromPath() {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      if (parts[0] === 'p' && parts[1]) {
+        return decodeURIComponent(parts[1]);
+      }
+      return 'ayesha-khan';
+    }
 
     function renderPublic() {
-      document.title = `${portfolio.fullName || 'Ayesha Khan'} — Portfolio 🌸 | Eloria`;
+      if (!portfolio) return;
+      document.title = `${portfolio.fullName} — Portfolio 🌸 | Eloria`;
       mount.innerHTML = renderPortfolioHTML(portfolio, activeTemplate);
+      mount.style.display = 'block';
       tplBtns.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tpl === activeTemplate);
       });
@@ -134,7 +189,41 @@
       copyShareLink(copyBtn, window.location.href);
     });
 
-    renderPublic();
+    async function initPublicPage() {
+      const slug = getSlugFromPath();
+      const res = await fetchPublicPortfolio(slug);
+      loadingEl.style.display = 'none';
+
+      if (!res.ok || !res.data?.portfolio) {
+        notFoundMsg.textContent = res.data?.error || 'It might still be a private draft or the link name may have changed.';
+        notFoundEl.style.display = 'block';
+        return;
+      }
+
+      portfolio = res.data.portfolio;
+      const params = new URLSearchParams(window.location.search);
+      const queryTpl = params.get('template');
+      activeTemplate = (res.data.isSample && queryTpl && TEMPLATE_INFO[queryTpl])
+        ? queryTpl
+        : (portfolio.template || 'blossom');
+
+      // Show template switcher on sample portfolio or for owner preview
+      if (res.data.isSample || res.data.isOwner) {
+        tplLinksWrap.style.display = 'inline-flex';
+      }
+
+      if (res.data.isOwner) {
+        ctaLink.href = '/dashboard';
+        ctaLink.textContent = 'My Dashboard 🌸';
+        if (!portfolio.published) {
+          draftNoticeEl.style.display = 'flex';
+        }
+      }
+
+      renderPublic();
+    }
+
+    initPublicPage();
   </script>
 </body>
 </html>

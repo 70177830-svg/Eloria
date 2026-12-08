@@ -1,6 +1,7 @@
 // ============================================================
 // Eloria — Express Server
-// Serves all 8 Eloria pages, static assets, and sample data.
+// Connects to Neon PostgreSQL (DATABASE_URL) and Neon Auth
+// (DATABASE_VITE_NEON_AUTH_URL).
 // Works both locally (npm start) and when deployed on Vercel.
 // ============================================================
 
@@ -8,12 +9,45 @@ const path = require('path');
 const express = require('express');
 require('dotenv').config();
 
+const {
+  ensurePortfoliosTable,
+  getPortfolioByUserId,
+  getPortfolioRecordBySlug,
+  upsertPortfolio,
+  updatePortfolioTemplate,
+  updatePortfolioPublished,
+  slugify
+} = require('./lib/db');
+
+const {
+  signUpWithEmail,
+  signInWithEmail,
+  getSession,
+  signOutSession,
+  setSessionCookie,
+  clearSessionCookie,
+  requireAuth
+} = require('./lib/auth');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Parse JSON and form bodies (helpful for upcoming database/AI steps)
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Needed behind Vercel's HTTPS reverse proxy
+app.set('trust proxy', 1);
+
+// Parse JSON and form bodies (2 MB allows a < 1 MB base64 profile photo)
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+
+// Friendly error if request body exceeds 2 MB (e.g. photo > 1 MB)
+app.use((err, req, res, next) => {
+  if (err && (err.type === 'entity.too.large' || err.status === 413)) {
+    return res.status(413).json({
+      error: 'Oops, your profile photo must be smaller than 1 MB 🌸'
+    });
+  }
+  return next(err);
+});
 
 // Serve static files (CSS, client JS, logo & favicon) from /public
 app.use(express.static(path.join(__dirname, 'public')));
@@ -23,7 +57,23 @@ function sendPage(res, filename) {
   return res.sendFile(path.join(__dirname, 'views', filename));
 }
 
-// Sample portfolio data (Ayesha Khan) — no database yet!
+// Helper for private pages: redirect guests cleanly to /login
+async function requirePageAuth(req, res, next) {
+  try {
+    const user = await getSession(req);
+    if (!user) {
+      const nextPath = encodeURIComponent(req.originalUrl || '/dashboard');
+      return res.redirect(`/login?next=${nextPath}&reason=auth`);
+    }
+    req.authUser = user;
+    return next();
+  } catch (_) {
+    const nextPath = encodeURIComponent(req.originalUrl || '/dashboard');
+    return res.redirect(`/login?next=${nextPath}&reason=auth`);
+  }
+}
+
+// Sample portfolio data (Ayesha Khan) — used for the public demo link
 const samplePortfolio = {
   slug: 'ayesha-khan',
   template: 'blossom',
@@ -91,10 +141,219 @@ const samplePortfolio = {
   ]
 };
 
-// -------------------- API ROUTES --------------------
-// Returns sample student data for the frontend pages
+// -------------------- AUTH API ROUTES (Neon Auth) --------------------
+
+app.get('/api/auth/me', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const user = await getSession(req);
+    if (!user) {
+      return res.json({ authenticated: false, user: null });
+    }
+    return res.json({ authenticated: true, user });
+  } catch (_) {
+    return res.json({ authenticated: false, user: null });
+  }
+});
+
+app.post('/api/auth/signup', async (req, res) => {
+  try {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!name) {
+      return res.status(400).json({ error: 'Oops, please fill in your name 🌸' });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Oops, please enter a valid email address 🌸' });
+    }
+    if (!password || password.length < 8) {
+      return res.status(400).json({ error: 'Oops, please choose a password with at least 8 characters 🌸' });
+    }
+
+    const { user, sessionCookie } = await signUpWithEmail({ name, email, password });
+    if (!sessionCookie || !user) {
+      return res.status(500).json({ error: 'Oops, your account was created — please try logging in 🌸' });
+    }
+
+    setSessionCookie(req, res, sessionCookie);
+    return res.status(201).json({
+      message: 'Welcome to Eloria! Account created 💖',
+      user
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    return res.status(status).json({
+      error: err.status ? err.message : 'Oops, something went wrong while signing up. Please try again 🌸'
+    });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Oops, please enter both your email and password 🌸' });
+    }
+
+    const { user, sessionCookie } = await signInWithEmail({ email, password });
+    if (!sessionCookie || !user) {
+      return res.status(401).json({ error: 'Oops, that email or password doesn\'t look right. Please try again 🌸' });
+    }
+
+    setSessionCookie(req, res, sessionCookie);
+    return res.json({
+      message: 'Welcome back! 🌸',
+      user
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    return res.status(status).json({
+      error: err.status ? err.message : 'Oops, we couldn\'t log you in right now. Please try again 🌸'
+    });
+  }
+});
+
+app.post('/api/auth/logout', async (req, res) => {
+  await signOutSession(req);
+  clearSessionCookie(req, res);
+  return res.json({ ok: true, message: 'Signed out! See you soon 🌸' });
+});
+
+// -------------------- PORTFOLIO API ROUTES (Neon DB) --------------------
+
+// Sample portfolio data (public demo)
 app.get('/api/sample-portfolio', (req, res) => {
   res.json(samplePortfolio);
+});
+
+// Get the logged-in student's OWN portfolio
+app.get('/api/portfolio', requireAuth, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const portfolio = await getPortfolioByUserId(req.authUser.id);
+    return res.json({
+      exists: Boolean(portfolio),
+      portfolio,
+      user: req.authUser
+    });
+  } catch (err) {
+    console.error('Error loading portfolio:', err.message);
+    return res.status(500).json({ error: 'Oops, we had trouble loading your portfolio. Please refresh 🌸' });
+  }
+});
+
+// Save (create or update) the logged-in student's OWN portfolio
+async function handleSavePortfolio(req, res) {
+  try {
+    const portfolio = await upsertPortfolio(req.authUser.id, req.body || {});
+    return res.json({
+      message: 'Saved! 💖',
+      portfolio
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    if (status >= 500) {
+      console.error('Error saving portfolio:', err.message);
+    }
+    return res.status(status).json({
+      error: err.status ? err.message : 'Oops, we couldn\'t save your portfolio right now. Please try again 🌸'
+    });
+  }
+}
+
+app.put('/api/portfolio', requireAuth, handleSavePortfolio);
+app.post('/api/portfolio', requireAuth, handleSavePortfolio);
+
+// Update only the logged-in student's template choice
+app.patch('/api/portfolio/template', requireAuth, async (req, res) => {
+  try {
+    const template = typeof req.body?.template === 'string' ? req.body.template.trim() : '';
+    const updated = await updatePortfolioTemplate(req.authUser.id, template);
+    if (!updated) {
+      return res.status(404).json({
+        error: 'Let\'s fill in your story first so we can save your template 🌸',
+        needsPortfolio: true
+      });
+    }
+    return res.json({
+      message: 'Saved! 💖',
+      portfolio: updated
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    return res.status(status).json({
+      error: err.status ? err.message : 'Oops, couldn\'t update your template right now 🌸'
+    });
+  }
+});
+
+// Publish or unpublish the logged-in student's OWN portfolio
+app.patch('/api/portfolio/publish', requireAuth, async (req, res) => {
+  try {
+    const published = Boolean(req.body?.published);
+    const updated = await updatePortfolioPublished(req.authUser.id, published);
+    if (!updated) {
+      return res.status(404).json({
+        error: 'Please save your portfolio details before publishing 🌸',
+        needsPortfolio: true
+      });
+    }
+    return res.json({
+      message: published ? 'Your portfolio is live! 🎉' : 'Portfolio moved back to draft 🌸',
+      portfolio: updated
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    return res.status(status).json({
+      error: err.status ? err.message : 'Oops, couldn\'t update publish status right now 🌸'
+    });
+  }
+});
+
+// Public portfolio lookup by link name (slug)
+app.get('/api/public/portfolio/:slug', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const requestedSlug = slugify(req.params.slug);
+    if (!requestedSlug) {
+      return res.status(404).json({ error: 'Oops! This portfolio fluttered away 🦋' });
+    }
+
+    const record = await getPortfolioRecordBySlug(requestedSlug);
+    if (record) {
+      const sessionUser = await getSession(req);
+      const isOwner = Boolean(sessionUser && sessionUser.id === record.ownerUserId);
+
+      // Unpublished portfolios are strictly visible ONLY to their owner
+      if (!record.portfolio.published && !isOwner) {
+        return res.status(404).json({ error: 'Oops! This portfolio isn\'t published yet or fluttered away 🦋' });
+      }
+
+      return res.json({
+        portfolio: record.portfolio,
+        isSample: false,
+        isOwner
+      });
+    }
+
+    // Keep the built-in Ayesha Khan sample portfolio working as a live demo
+    if (requestedSlug === 'ayesha-khan') {
+      return res.json({
+        portfolio: samplePortfolio,
+        isSample: true,
+        isOwner: false
+      });
+    }
+
+    return res.status(404).json({ error: 'Oops! This portfolio fluttered away 🦋' });
+  } catch (err) {
+    console.error('Error loading public portfolio:', err.message);
+    return res.status(500).json({ error: 'Oops, we couldn\'t load this portfolio right now 🌸' });
+  }
 });
 
 // -------------------- PAGE ROUTES --------------------
@@ -105,21 +364,21 @@ app.get('/', (req, res) => sendPage(res, 'index.html'));
 app.get('/login', (req, res) => sendPage(res, 'login.html'));
 app.get('/signup', (req, res) => sendPage(res, 'login.html'));
 
-// 3. Create Portfolio page
-app.get('/create', (req, res) => sendPage(res, 'create.html'));
+// 3. Create Portfolio page (requires login)
+app.get('/create', requirePageAuth, (req, res) => sendPage(res, 'create.html'));
 
-// 4. Choose Template page
+// 4. Choose Template page (guests can browse, logged-in students save to DB)
 app.get('/templates', (req, res) => sendPage(res, 'templates.html'));
 
-// 5. Preview page
-app.get('/preview', (req, res) => sendPage(res, 'preview.html'));
+// 5. Preview page (requires login)
+app.get('/preview', requirePageAuth, (req, res) => sendPage(res, 'preview.html'));
 
-// 6. My Portfolio page (Dashboard)
-app.get('/dashboard', (req, res) => sendPage(res, 'dashboard.html'));
-app.get('/my-portfolio', (req, res) => sendPage(res, 'dashboard.html'));
+// 6. My Portfolio page / Dashboard (requires login)
+app.get('/dashboard', requirePageAuth, (req, res) => sendPage(res, 'dashboard.html'));
+app.get('/my-portfolio', requirePageAuth, (req, res) => sendPage(res, 'dashboard.html'));
 
 // 7. Public Portfolio page (shareable link)
-app.get('/portfolio', (req, res) => sendPage(res, 'portfolio.html'));
+app.get('/portfolio', (req, res) => res.redirect('/p/ayesha-khan'));
 app.get('/p/:slug', (req, res) => sendPage(res, 'portfolio.html'));
 
 // 8. Cute 404 page (catches any route that doesn't exist)
@@ -129,6 +388,14 @@ app.use((req, res) => {
 
 // Start the server only when running locally (not when imported by Vercel)
 if (require.main === module) {
+  ensurePortfoliosTable()
+    .then(() => {
+      console.log('💖 Connected to Neon database (portfolios table ready)');
+    })
+    .catch((err) => {
+      console.warn('⚠️ Could not initialize database on startup:', err.message);
+    });
+
   app.listen(PORT, () => {
     console.log(`🌸 Eloria is blooming at http://localhost:${PORT}`);
   });

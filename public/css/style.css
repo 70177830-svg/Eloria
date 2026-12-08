@@ -1320,6 +1320,117 @@ main {
   margin-bottom: 14px;
 }
 
+/* -------------------- Friendly Inline Alerts & States -------------------- */
+.alert-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.alert-banner.visible {
+  display: flex;
+}
+
+.alert-error {
+  background: #FFF0F6;
+  border: 1.5px solid #F5A3C7;
+  color: #9D245B;
+}
+
+.alert-success {
+  background: linear-gradient(135deg, #FFECF4 0%, #EEE8FF 100%);
+  border: 1.5px solid var(--dreamy-lavender);
+  color: var(--plum);
+}
+
+.alert-info {
+  background: var(--lavender-soft);
+  border: 1.5px solid var(--border-lavender);
+  color: var(--lavender-deep);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.status-pill.draft {
+  background: var(--light-lavender);
+  color: var(--lavender-deep);
+  border: 1px solid var(--border-lavender);
+}
+
+.status-pill.draft .status-dot {
+  background: var(--dreamy-lavender);
+}
+
+.slug-input-wrap {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--border-pink);
+  background: var(--cream-white);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.slug-input-wrap:focus-within {
+  border-color: var(--rose-pink);
+  box-shadow: 0 0 0 4px rgba(232, 93, 154, 0.14);
+  background: var(--pure-white);
+}
+
+.slug-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px;
+  background: var(--blush-soft);
+  border-right: 1px solid var(--border-pink);
+  color: var(--plum-muted);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.slug-input-wrap .form-input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-left: 12px;
+}
+
+.slug-input-wrap .form-input:focus {
+  box-shadow: none;
+  background: transparent;
+}
+
+.loading-card {
+  background: var(--pure-white);
+  border: 1.5px solid var(--border-pink);
+  border-radius: 24px;
+  padding: 46px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  color: var(--plum-muted);
+}
+
+.empty-state-card {
+  background: var(--gradient-soft);
+  border: 1.5px solid var(--border-pink);
+  border-radius: 26px;
+  padding: 44px 32px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
 /* -------------------- Responsive Breakpoints -------------------- */
 @media (max-width: 1024px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }

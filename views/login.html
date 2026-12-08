@@ -54,7 +54,7 @@
       <div style="text-align: center;">
         <img src="/images/logo.png" alt="Eloria" style="height: 44px; margin: 0 auto 14px;">
         <h1 style="font-size: 2rem; margin-bottom: 8px;">Welcome to Eloria 💖</h1>
-        <p style="color: var(--plum-muted); font-size: 0.94rem;">
+        <p id="auth-subtitle" style="color: var(--plum-muted); font-size: 0.94rem;">
           Sign in to create, edit and share your portfolio.
         </p>
       </div>
@@ -65,21 +65,25 @@
         <button id="tab-signup" type="button" class="auth-tab" role="tab" aria-selected="false">Sign Up</button>
       </div>
 
-      <form id="auth-form">
+      <!-- Cute inline message banner -->
+      <div id="auth-alert" class="alert-banner" role="alert" aria-live="polite"></div>
+
+      <form id="auth-form" novalidate>
         <!-- Shown only in Sign Up mode -->
         <div id="signup-name-group" class="form-group" style="display: none;">
           <label class="form-label" for="auth-name">Full Name</label>
-          <input id="auth-name" class="form-input" type="text" placeholder="Ayesha Khan" value="Ayesha Khan">
+          <input id="auth-name" class="form-input" type="text" placeholder="Ayesha Khan" autocomplete="name">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="auth-email">Email Address</label>
-          <input id="auth-email" class="form-input" type="email" placeholder="ayesha.khan@student.edu" value="ayesha.khan@student.edu" required>
+          <input id="auth-email" class="form-input" type="email" placeholder="you@student.edu" autocomplete="email" required>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="auth-password">Password</label>
-          <input id="auth-password" class="form-input" type="password" placeholder="••••••••" value="••••••••" required>
+          <input id="auth-password" class="form-input" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <p id="password-hint" class="form-hint" style="margin-top: 6px; display: none;">Use at least 8 characters to keep your portfolio safe 🌸</p>
         </div>
 
         <button id="auth-submit-btn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
@@ -88,7 +92,7 @@
       </form>
 
       <div style="margin-top: 20px; padding: 13px 16px; border-radius: 14px; background: var(--lavender-soft); border: 1px solid var(--border-lavender); font-size: 0.82rem; color: var(--plum-muted); text-align: center;">
-        🎀 <strong>Preview Mode:</strong> Real login will be connected in our next step. Click above to explore Ayesha Khan's dashboard right away!
+        🔒 Your account is private — only you can edit your portfolio, and your password is never shown anywhere.
       </div>
     </section>
   </main>
@@ -105,10 +109,20 @@
     const tabLogin = document.getElementById('tab-login');
     const tabSignup = document.getElementById('tab-signup');
     const nameGroup = document.getElementById('signup-name-group');
+    const nameInput = document.getElementById('auth-name');
+    const emailInput = document.getElementById('auth-email');
+    const passwordInput = document.getElementById('auth-password');
+    const passwordHint = document.getElementById('password-hint');
     const submitBtn = document.getElementById('auth-submit-btn');
     const authForm = document.getElementById('auth-form');
+    const authAlert = document.getElementById('auth-alert');
+    const authSubtitle = document.getElementById('auth-subtitle');
 
-    let mode = window.location.pathname === '/signup' ? 'signup' : 'login';
+    const params = new URLSearchParams(window.location.search);
+    const rawNext = params.get('next') || '';
+    const safeNext = (rawNext.startsWith('/') && !rawNext.startsWith('//')) ? rawNext : '';
+
+    let mode = (window.location.pathname === '/signup' || params.get('mode') === 'signup') ? 'signup' : 'login';
 
     function updateMode(nextMode) {
       mode = nextMode;
@@ -118,22 +132,96 @@
       tabLogin.setAttribute('aria-selected', String(!isSignup));
       tabSignup.setAttribute('aria-selected', String(isSignup));
       nameGroup.style.display = isSignup ? 'block' : 'none';
+      passwordHint.style.display = isSignup ? 'block' : 'none';
+      passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
+      passwordInput.placeholder = isSignup ? 'At least 8 characters' : 'Enter your password';
+      authSubtitle.textContent = isSignup
+        ? 'Create your free Eloria account and start building your story.'
+        : 'Sign in to create, edit and share your portfolio.';
       submitBtn.textContent = isSignup ? 'Create My Account 💖' : 'Log In to My Portfolio 🌸';
+      setBannerMessage(authAlert, '', '');
     }
 
     tabLogin.addEventListener('click', () => updateMode('login'));
     tabSignup.addEventListener('click', () => updateMode('signup'));
     updateMode(mode);
 
-    // Demo navigation — no real auth yet
-    authForm.addEventListener('submit', (e) => {
+    if (params.get('reason') === 'auth') {
+      setBannerMessage(authAlert, 'info', 'Please log in or sign up to create and save your own portfolio 🌸');
+    }
+
+    // If already signed in, take the student straight to their portfolio
+    fetchAuthStatus().then((user) => {
+      if (user) {
+        window.location.href = safeNext || '/dashboard';
+      }
+    });
+
+    authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (mode === 'signup') {
-        const enteredName = document.getElementById('auth-name').value.trim();
-        if (enteredName) savePortfolio({ fullName: enteredName });
-        window.location.href = '/create';
-      } else {
-        window.location.href = '/dashboard';
+      setBannerMessage(authAlert, '', '');
+
+      const fullName = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (mode === 'signup' && !fullName) {
+        setBannerMessage(authAlert, 'error', 'Oops, please fill in your name 🌸');
+        nameInput.focus();
+        return;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setBannerMessage(authAlert, 'error', 'Oops, please enter a valid email address 🌸');
+        emailInput.focus();
+        return;
+      }
+
+      if (!password) {
+        setBannerMessage(authAlert, 'error', 'Oops, please enter your password 🌸');
+        passwordInput.focus();
+        return;
+      }
+
+      if (mode === 'signup' && password.length < 8) {
+        setBannerMessage(authAlert, 'error', 'Oops, please choose a password with at least 8 characters 🌸');
+        passwordInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = mode === 'signup' ? 'Creating your account… ✨' : 'Logging you in… 🌸';
+
+      try {
+        const endpoint = mode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+        const payload = mode === 'signup'
+          ? { name: fullName, email, password }
+          : { email, password };
+
+        const res = await apiRequest(endpoint, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          setBannerMessage(authAlert, 'error', res.data?.error || 'Oops, something went wrong. Please try again 🌸');
+          submitBtn.disabled = false;
+          submitBtn.textContent = mode === 'signup' ? 'Create My Account 💖' : 'Log In to My Portfolio 🌸';
+          return;
+        }
+
+        const successMsg = res.data?.message || (mode === 'signup' ? 'Account created! 💖' : 'Welcome back! 🌸');
+        setBannerMessage(authAlert, 'success', successMsg);
+        showToast(successMsg);
+
+        const destination = safeNext || (mode === 'signup' ? '/create' : '/dashboard');
+        setTimeout(() => {
+          window.location.href = destination;
+        }, 450);
+      } catch (_) {
+        setBannerMessage(authAlert, 'error', 'Oops, we couldn\'t reach Eloria right now. Please try again 🌸');
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === 'signup' ? 'Create My Account 💖' : 'Log In to My Portfolio 🌸';
       }
     });
   </script>
