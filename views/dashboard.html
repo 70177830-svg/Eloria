@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Portfolio 🌸 — Eloria</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -97,7 +99,7 @@
         <div class="grid-2">
           <!-- Left Card: Shareable Link & Snapshot -->
           <article class="card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+            <div class="dash-card-head">
               <h2 style="font-size: 1.4rem;">Your Shareable Link 🔗</h2>
               <a href="/preview" class="btn btn-ghost btn-sm">Open Preview 👀</a>
             </div>
@@ -108,9 +110,9 @@
             </div>
 
             <!-- Student Mini Card -->
-            <div style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--blush-soft); border: 1px solid var(--border-pink);">
-              <div id="dash-avatar" class="avatar-circle" style="margin: 0; width: 62px; height: 62px; font-size: 1.35rem;">🌸</div>
-              <div>
+            <div class="dash-student-mini">
+              <div id="dash-avatar" class="avatar-circle" style="margin: 0; width: 62px; height: 62px; font-size: 1.35rem; flex-shrink: 0;">🌸</div>
+              <div style="min-width: 0; overflow-wrap: break-word;">
                 <strong id="dash-student-name" style="font-family: var(--font-heading); font-size: 1.2rem; display: block;"></strong>
                 <span id="dash-student-degree" style="font-size: 0.86rem; color: var(--plum-muted);"></span>
               </div>
@@ -119,7 +121,7 @@
 
           <!-- Right Card: Sections Included -->
           <article class="card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+            <div class="dash-card-head">
               <h2 style="font-size: 1.4rem;">Portfolio Overview 🌷</h2>
               <a href="/create?from=dashboard" class="btn btn-ghost btn-sm">Update ✏️</a>
             </div>
@@ -134,7 +136,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
-      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+      <p class="footer-text">Eloria — Where student stories bloom 🌸 · Made with 💖 for dreamers, doers, and future leaders · © 2026</p>
     </div>
   </footer>
 
@@ -195,16 +197,22 @@
         dashAvatar.textContent = getInitials(portfolio.fullName);
       }
 
+      const pluralize = (count, singular, plural) => `${count} ${count === 1 ? singular : plural}`;
+      const eduCount = (portfolio.education || []).length;
+      const skillCount = (portfolio.skills || []).length;
+      const projCount = (portfolio.projects || []).length;
+      const expCount = (portfolio.experience || []).length;
+
       const overviewItems = [
         { label: 'About You 🌷', value: portfolio.bio ? 'Bio & intro ready' : 'Add your short bio' },
-        { label: 'Education 🎓', value: `${(portfolio.education || []).length} entry(ies)` },
-        { label: 'Skills 💡', value: `${(portfolio.skills || []).length} skill(s) added` },
-        { label: 'Projects 💻', value: `${(portfolio.projects || []).length} project(s) showcased` },
-        { label: 'Experience 🌟', value: `${(portfolio.experience || []).length} role(s) listed` }
+        { label: 'Education 🎓', value: eduCount ? pluralize(eduCount, 'entry', 'entries') : 'None added yet' },
+        { label: 'Skills 💡', value: skillCount ? `${pluralize(skillCount, 'skill', 'skills')} added` : 'None added yet' },
+        { label: 'Projects 💻', value: projCount ? `${pluralize(projCount, 'project', 'projects')} showcased` : 'None added yet' },
+        { label: 'Experience 🌟', value: expCount ? `${pluralize(expCount, 'role', 'roles')} listed` : 'Optional' }
       ];
 
       document.getElementById('dash-overview-list').innerHTML = overviewItems.map(item => `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 14px; background: var(--cream-white); border: 1px solid var(--border-pink);">
+        <div class="dash-overview-row">
           <span style="font-weight: 600; font-size: 0.92rem;">${item.label}</span>
           <span class="chip chip-lavender" style="font-size: 0.78rem;">${escapeHtml(item.value)}</span>
         </div>

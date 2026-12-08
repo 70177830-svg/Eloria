@@ -89,7 +89,7 @@ const TEMPLATE_INFO = {
     id: 'lavender',
     name: 'Lavender Dream 💜',
     shortDesc: 'Modern two-column',
-    description: 'A dreamy lavender sidebar for your intro, education and skills paired with a spacious project showcase.'
+    description: 'A dreamy lavender sidebar for your intro, education, and skills paired with a spacious project showcase.'
   },
   petal: {
     id: 'petal',

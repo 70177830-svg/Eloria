@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Portfolio 🌸 | Eloria</title>
+  <title>Portfolio 🌸 — Eloria</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -84,6 +86,60 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+
+    .public-mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .public-page-shell {
+        padding: 20px 14px 40px;
+      }
+      .public-mini-bar {
+        border-radius: 20px;
+        padding: 12px 14px;
+        justify-content: center;
+      }
+      .public-tpl-links,
+      .public-mini-actions {
+        justify-content: center;
+      }
+      .public-portfolio-card {
+        border-radius: 20px;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .public-mini-bar,
+      .public-draft-notice,
+      .site-footer,
+      .toast,
+      #public-loading,
+      #public-not-found {
+        display: none !important;
+      }
+      .public-page-shell {
+        padding: 0 !important;
+      }
+      .public-portfolio-card {
+        max-width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -103,7 +159,8 @@
         <button type="button" class="public-tpl-btn" data-tpl="petal">Petal 🤍</button>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 8px;">
+      <div class="public-mini-actions">
+        <button id="public-pdf-btn" type="button" class="btn btn-lavender btn-sm" style="display: none; padding: 6px 14px; font-size: 0.8rem;">Download as PDF 📄</button>
         <button id="public-copy-btn" type="button" class="btn btn-secondary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Copy Link 🔗</button>
         <a id="public-cta-link" href="/create" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Build Yours 💖</a>
       </div>
@@ -141,7 +198,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
-      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+      <p class="footer-text">Eloria — Where student stories bloom 🌸 · Made with 💖 for dreamers, doers, and future leaders · © 2026</p>
     </div>
   </footer>
 
@@ -154,6 +211,7 @@
     const draftNoticeEl = document.getElementById('public-draft-notice');
     const tplLinksWrap = document.getElementById('public-tpl-links');
     const ctaLink = document.getElementById('public-cta-link');
+    const pdfBtn = document.getElementById('public-pdf-btn');
     const copyBtn = document.getElementById('public-copy-btn');
     const tplBtns = document.querySelectorAll('.public-tpl-btn');
 
@@ -185,6 +243,10 @@
       });
     });
 
+    pdfBtn.addEventListener('click', () => {
+      window.print();
+    });
+
     copyBtn.addEventListener('click', () => {
       copyShareLink(copyBtn, window.location.href);
     });
@@ -195,12 +257,14 @@
       loadingEl.style.display = 'none';
 
       if (!res.ok || !res.data?.portfolio) {
+        document.title = 'Portfolio Not Found 🦋 — Eloria';
         notFoundMsg.textContent = res.data?.error || 'It might still be a private draft or the link name may have changed.';
         notFoundEl.style.display = 'block';
         return;
       }
 
       portfolio = res.data.portfolio;
+      pdfBtn.style.display = 'inline-flex';
       const params = new URLSearchParams(window.location.search);
       const queryTpl = params.get('template');
       activeTemplate = (res.data.isSample && queryTpl && TEMPLATE_INFO[queryTpl])

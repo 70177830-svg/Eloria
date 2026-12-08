@@ -520,6 +520,10 @@ main {
   background: var(--cream-white);
   border: 1px solid var(--border-pink);
   color: var(--plum-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mini-profile-banner {
@@ -1281,6 +1285,8 @@ main {
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
   z-index: 999;
+  max-width: calc(100vw - 32px);
+  text-align: center;
 }
 
 .toast.show {
@@ -1577,6 +1583,73 @@ main {
   min-width: 240px;
 }
 
+/* -------------------- Helper Layout Bars (Create, Templates, Dashboard) -------------------- */
+.form-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.form-actions-right {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.templates-continue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+  padding: 22px 26px;
+  background: var(--pure-white);
+  border: 1.5px solid var(--border-pink);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.templates-continue-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dash-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.dash-student-mini {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--blush-soft);
+  border: 1px solid var(--border-pink);
+}
+
+.dash-overview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--cream-white);
+  border: 1px solid var(--border-pink);
+}
+
 /* -------------------- Responsive Breakpoints -------------------- */
 @media (max-width: 1024px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
@@ -1602,11 +1675,21 @@ main {
   .grid-2 { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }
   .hero { padding: 44px 0 42px; }
+  .hero-visual-card { margin-bottom: 14px; }
   .peek-card { padding: 24px 20px; }
   .dashboard-hero-card { padding: 26px 20px; }
+  .preview-toolbar { padding: 14px 16px; }
+  .preview-browser-topbar { flex-wrap: wrap; padding: 10px 14px; }
 }
 
 @media (max-width: 520px) {
+  .container,
+  .container-narrow {
+    padding: 0 16px;
+  }
+  .navbar-inner {
+    padding: 12px 16px;
+  }
   .grid-4,
   .grid-5 {
     grid-template-columns: 1fr;
@@ -1615,11 +1698,99 @@ main {
     flex-direction: column;
     align-items: stretch;
   }
+  .btn {
+    white-space: normal;
+  }
+  .btn-lg {
+    padding: 13px 22px;
+    font-size: 0.94rem;
+  }
   .brand-logo-img {
     height: 34px;
   }
   .auth-card {
     padding: 28px 20px;
+  }
+  .form-section-card {
+    padding: 20px 16px;
+  }
+  .repeater-item {
+    padding: 16px 14px;
+  }
+  .mini-project-strip {
+    grid-template-columns: 1fr;
+  }
+  .peek-person {
+    flex-direction: column;
+    text-align: center;
+    min-width: 0;
+  }
+  .peek-chips {
+    justify-content: center;
+  }
+  .peek-actions {
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .skill-add-row {
+    flex-direction: column;
+  }
+  .form-actions-bar,
+  .form-actions-right,
+  .templates-continue-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .templates-continue-bar {
+    padding: 18px 16px;
+  }
+  .template-card-footer {
+    flex-wrap: wrap;
+  }
+  .template-card-footer > * {
+    flex: 1 1 120px;
+  }
+  .segmented-control {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 18px;
+  }
+  .segmented-btn {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+  .publish-panel {
+    padding: 18px 16px;
+  }
+  .publish-slug-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .publish-slug-row .slug-input-wrap {
+    min-width: 0;
+  }
+  .slug-input-wrap {
+    flex-direction: column;
+  }
+  .slug-prefix {
+    border-right: none;
+    border-bottom: 1px solid var(--border-pink);
+    padding: 8px 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .share-link-box {
+    border-radius: 18px;
+    padding: 12px 14px;
+    width: 100%;
+  }
+  .dashboard-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cta-banner {
+    padding: 40px 20px;
   }
 }
 

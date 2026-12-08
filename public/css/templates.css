@@ -11,6 +11,7 @@
   width: 100%;
   color: var(--plum);
   font-family: var(--font-body);
+  overflow-wrap: break-word;
 }
 
 .pf-avatar {
@@ -215,6 +216,8 @@
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--plum);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .tpl-blossom .pf-section {
@@ -473,5 +476,34 @@
   .tpl-petal .pf-hero {
     flex-direction: column;
     text-align: center;
+  }
+}
+
+/* -------------------- Print / Save as PDF -------------------- */
+@media print {
+  .portfolio-canvas {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pf-hero,
+  .pf-project-card,
+  .pf-entry-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pf-project-card:hover {
+    transform: none;
+  }
+  .tpl-blossom,
+  .tpl-petal {
+    padding: 20px 18px;
+  }
+  .tpl-lavender {
+    min-height: auto;
+    grid-template-columns: 240px 1fr;
+  }
+  .tpl-lavender .pf-sidebar,
+  .tpl-lavender .pf-main {
+    padding: 22px 18px;
   }
 }

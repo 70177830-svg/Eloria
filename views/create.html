@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Portfolio 📝 — Eloria</title>
+  <title>Create Your Portfolio 📝 — Eloria</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -135,7 +137,7 @@
         <section class="form-section-card">
           <div class="form-section-head">
             <h2>Skills 💡</h2>
-            <span class="form-hint">Click × to remove or type a new skill below</span>
+            <span class="form-hint">Type a skill below to add it, or click × to remove one</span>
           </div>
 
           <div id="skills-list" class="skills-container"></div>
@@ -166,9 +168,9 @@
 
         <!-- ==================== FORM ACTIONS ==================== -->
         <div id="form-alert-bottom" class="alert-banner" role="alert" aria-live="polite" style="margin-top: 8px;"></div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
+        <div class="form-actions-bar">
           <button type="button" id="fill-sample-btn" class="btn btn-ghost btn-sm">Fill Sample Ideas ✨</button>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <div class="form-actions-right">
             <a id="back-dashboard-btn" href="/dashboard" class="btn btn-secondary">Back to My Portfolio</a>
             <button id="save-continue-btn" type="submit" class="btn btn-primary btn-lg">Save &amp; Continue 💖</button>
           </div>
@@ -180,7 +182,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
-      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+      <p class="footer-text">Eloria — Where student stories bloom 🌸 · Made with 💖 for dreamers, doers, and future leaders · © 2026</p>
     </div>
   </footer>
 
@@ -492,6 +494,12 @@
     function addSkill() {
       const value = newSkillInput.value.trim();
       if (!value) return;
+      const alreadyExists = state.skills.some((s) => s.toLowerCase() === value.toLowerCase());
+      if (alreadyExists) {
+        newSkillInput.value = '';
+        showToast('That skill is already added 🌸');
+        return;
+      }
       state.skills.push(value);
       newSkillInput.value = '';
       renderSkills();
@@ -578,7 +586,7 @@
       };
       slugManuallyEdited = false;
       hydrateForm();
-      showToast('Filled with sample ideas! Customize and click Save & Continue 💖');
+      showToast(`Filled with sample ideas! Customize and click ${getDefaultSaveLabel()}`);
     });
 
     // Save & Continue -> Save to Neon PostgreSQL -> Go to Choose Template page
@@ -694,7 +702,7 @@
           ...res.data.portfolio
         };
         slugManuallyEdited = Boolean(res.data.portfolio.slug);
-        document.title = 'Edit Portfolio Details ✏️ — Eloria';
+        document.title = 'Edit Your Portfolio ✏️ — Eloria';
         pageTitleEl.textContent = 'Edit Your Story ✏️';
         pageSubtitleEl.textContent = state.published
           ? 'Update your saved details below — saving updates your live portfolio page right away ✨'

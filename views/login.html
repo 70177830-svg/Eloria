@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Welcome to Eloria 💖 — Log In / Sign Up</title>
+  <title>Log In &amp; Sign Up 💖 — Eloria</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -55,7 +57,7 @@
         <img src="/images/logo.png" alt="Eloria" style="height: 44px; margin: 0 auto 14px;">
         <h1 style="font-size: 2rem; margin-bottom: 8px;">Welcome to Eloria 💖</h1>
         <p id="auth-subtitle" style="color: var(--plum-muted); font-size: 0.94rem;">
-          Sign in to create, edit and share your portfolio.
+          Sign in to create, edit, and share your portfolio.
         </p>
       </div>
 
@@ -100,7 +102,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
-      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+      <p class="footer-text">Eloria — Where student stories bloom 🌸 · Made with 💖 for dreamers, doers, and future leaders · © 2026</p>
     </div>
   </footer>
 
@@ -135,9 +137,10 @@
       passwordHint.style.display = isSignup ? 'block' : 'none';
       passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
       passwordInput.placeholder = isSignup ? 'At least 8 characters' : 'Enter your password';
+      document.title = isSignup ? 'Sign Up 💖 — Eloria' : 'Log In 💖 — Eloria';
       authSubtitle.textContent = isSignup
         ? 'Create your free Eloria account and start building your story.'
-        : 'Sign in to create, edit and share your portfolio.';
+        : 'Sign in to create, edit, and share your portfolio.';
       submitBtn.textContent = isSignup ? 'Create My Account 💖' : 'Log In to My Portfolio 🌸';
       setBannerMessage(authAlert, '', '');
     }
