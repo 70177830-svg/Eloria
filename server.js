@@ -225,7 +225,7 @@ app.post('/api/auth/logout', async (req, res) => {
   return res.json({ ok: true, message: 'Signed out! See you soon 🌸' });
 });
 
-// -------------------- AI WRITING HELPER ROUTE (Gemini) --------------------
+// -------------------- AI WRITING HELPER ROUTE (Groq) --------------------
 
 app.post('/api/ai/polish', requireAuth, async (req, res) => {
   try {

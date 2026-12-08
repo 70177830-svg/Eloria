@@ -105,7 +105,7 @@
               <button type="button" id="polish-bio-btn" class="btn-ai-polish">✨ Polish with AI</button>
             </div>
             <textarea id="bio" class="form-textarea" placeholder="Tell visitors a little about your studies, interests, and what you love building..."></textarea>
-            <p class="ai-privacy-note">🔒 Your text is sent to Google's AI. Please don't include private information.</p>
+            <p class="ai-privacy-note">🔒 Your text is sent to Groq AI. Please don't include private information.</p>
             <div id="bio-ai-box" class="ai-suggestion-box" aria-live="polite"></div>
           </div>
 
@@ -294,7 +294,7 @@
               <button type="button" id="polish-project-btn-${idx}" class="btn-ai-polish" onclick="handlePolishProject(${idx})">✨ Polish with AI</button>
             </div>
             <textarea id="project-desc-${idx}" class="form-textarea" style="min-height: 80px;" placeholder="What did you build and what makes you proud of it?" oninput="state.projects[${idx}].description = this.value">${escapeHtml(pr.description)}</textarea>
-            <p class="ai-privacy-note">🔒 Your text is sent to Google's AI. Please don't include private information.</p>
+            <p class="ai-privacy-note">🔒 Your text is sent to Groq AI. Please don't include private information.</p>
             <div id="project-ai-box-${idx}" class="ai-suggestion-box" aria-live="polite"></div>
           </div>
           <div class="form-group">
