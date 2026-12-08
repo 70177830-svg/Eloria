@@ -162,6 +162,7 @@
         </section>
 
         <!-- ==================== FORM ACTIONS ==================== -->
+        <div id="form-alert-bottom" class="alert-banner" role="alert" aria-live="polite" style="margin-top: 8px;"></div>
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
           <button type="button" id="fill-sample-btn" class="btn btn-ghost btn-sm">Fill Sample Ideas ✨</button>
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -190,7 +191,13 @@
     const loadingEl = document.getElementById('create-loading');
     const formEl = document.getElementById('portfolio-form');
     const formAlertEl = document.getElementById('form-alert');
+    const formAlertBottomEl = document.getElementById('form-alert-bottom');
     const saveBtn = document.getElementById('save-continue-btn');
+
+    function showFormAlert(type, message) {
+      setBannerMessage(formAlertEl, type, message);
+      setBannerMessage(formAlertBottomEl, type, message);
+    }
 
     const fullNameEl = document.getElementById('fullName');
     const emailEl = document.getElementById('email');
@@ -441,11 +448,11 @@
     // Save & Continue -> Save to Neon PostgreSQL -> Go to Choose Template page
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
-      setBannerMessage(formAlertEl, '', '');
+      showFormAlert('', '');
 
       const fullName = fullNameEl.value.trim();
       if (!fullName) {
-        setBannerMessage(formAlertEl, 'error', 'Oops, please fill in your name 🌸');
+        showFormAlert('error', 'Oops, please fill in your name 🌸');
         showToast('Oops, please fill in your name 🌸');
         fullNameEl.focus();
         fullNameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -454,7 +461,7 @@
 
       const email = emailEl.value.trim();
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setBannerMessage(formAlertEl, 'error', 'Oops, please enter a valid contact email (or leave it blank) 🌸');
+        showFormAlert('error', 'Oops, please enter a valid contact email (or leave it blank) 🌸');
         emailEl.focus();
         emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
@@ -472,6 +479,7 @@
         fullName,
         email,
         slug: slugEl.value.trim(),
+        isCustomSlug: slugManuallyEdited,
         tagline: taglineEl.value.trim(),
         bio: bioEl.value.trim(),
         photo: state.photo || '',
@@ -494,9 +502,8 @@
         }
         if (!res.ok) {
           const errMsg = res.data?.error || 'Oops, we couldn\'t save your details. Please try again 🌸';
-          setBannerMessage(formAlertEl, 'error', errMsg);
+          showFormAlert('error', errMsg);
           showToast(errMsg);
-          formAlertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           saveBtn.disabled = false;
           saveBtn.textContent = 'Save & Continue 💖';
           return;
@@ -504,13 +511,13 @@
 
         state = res.data.portfolio;
         try { sessionStorage.removeItem('eloria_preferred_template'); } catch (_) {}
-        setBannerMessage(formAlertEl, 'success', 'Saved! 💖 Taking you to pick your template…');
+        showFormAlert('success', 'Saved! 💖 Taking you to pick your template…');
         showToast('Saved! 💖');
         setTimeout(() => {
           window.location.href = '/templates';
         }, 550);
       } catch (_) {
-        setBannerMessage(formAlertEl, 'error', 'Oops, we had trouble saving right now. Please try again 🌸');
+        showFormAlert('error', 'Oops, we had trouble saving right now. Please try again 🌸');
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save & Continue 💖';
       }

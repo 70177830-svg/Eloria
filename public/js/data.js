@@ -209,7 +209,7 @@ async function fetchMyPortfolio() {
 
 async function saveMyPortfolio(payload) {
   return apiRequest('/api/portfolio', {
-    method: 'PUT',
+    method: 'POST',
     body: JSON.stringify(payload)
   });
 }
