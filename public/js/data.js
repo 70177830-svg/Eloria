@@ -232,6 +232,13 @@ async function fetchPublicPortfolio(slug) {
   return apiRequest(`/api/public/portfolio/${encodeURIComponent(slug)}`);
 }
 
+async function polishWithAI({ text, kind = 'bio', projectTitle = '' }) {
+  return apiRequest('/api/ai/polish', {
+    method: 'POST',
+    body: JSON.stringify({ text, kind, projectTitle })
+  });
+}
+
 // ============================================================
 // UI Feedback Helpers (Toasts, Inline Alerts, Copy Link)
 // ============================================================

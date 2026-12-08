@@ -29,6 +29,8 @@ const {
   requireAuth
 } = require('./lib/auth');
 
+const { polishStudentText, FRIENDLY_AI_NAP_MESSAGE } = require('./lib/ai');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -221,6 +223,34 @@ app.post('/api/auth/logout', async (req, res) => {
   await signOutSession(req);
   clearSessionCookie(req, res);
   return res.json({ ok: true, message: 'Signed out! See you soon 🌸' });
+});
+
+// -------------------- AI WRITING HELPER ROUTE (Gemini) --------------------
+
+app.post('/api/ai/polish', requireAuth, async (req, res) => {
+  try {
+    const kind = req.body?.kind === 'project' ? 'project' : 'bio';
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    const projectTitle = typeof req.body?.projectTitle === 'string'
+      ? req.body.projectTitle.trim().slice(0, 200)
+      : '';
+
+    if (!text) {
+      const promptMsg = kind === 'project'
+        ? 'Oops, please write a short project description first before polishing 🌸'
+        : 'Oops, please write a short bio first before polishing 🌸';
+      return res.status(400).json({ error: promptMsg });
+    }
+
+    const safeText = text.slice(0, 1500);
+    const suggestion = await polishStudentText({ text: safeText, kind, projectTitle });
+    return res.json({ suggestion });
+  } catch (err) {
+    const status = err.status || 503;
+    return res.status(status).json({
+      error: err.status === 400 ? err.message : FRIENDLY_AI_NAP_MESSAGE
+    });
+  }
 });
 
 // -------------------- PORTFOLIO API ROUTES (Neon DB) --------------------

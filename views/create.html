@@ -71,9 +71,7 @@
         <section class="form-section-card">
           <div class="form-section-head">
             <h2>About You 🌷</h2>
-            <button type="button" class="btn btn-lavender btn-sm" onclick="showToast('AI writing helper is coming in our next step! ✨')">
-              Polish Bio with AI ✨
-            </button>
+            <span class="form-hint">Tell visitors who you are in your own voice</span>
           </div>
 
           <div class="form-row">
@@ -102,8 +100,13 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="bio">Short Bio</label>
+            <div class="field-label-row">
+              <label class="form-label" for="bio">Short Bio</label>
+              <button type="button" id="polish-bio-btn" class="btn-ai-polish">✨ Polish with AI</button>
+            </div>
             <textarea id="bio" class="form-textarea" placeholder="Tell visitors a little about your studies, interests, and what you love building..."></textarea>
+            <p class="ai-privacy-note">🔒 Your text is sent to Google's AI. Please don't include private information.</p>
+            <div id="bio-ai-box" class="ai-suggestion-box" aria-live="polite"></div>
           </div>
 
           <div class="form-group">
@@ -273,10 +276,7 @@
         <div class="repeater-item">
           <div class="repeater-item-header">
             <span class="repeater-item-title">Project #${idx + 1}</span>
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" class="btn-remove" style="color: var(--lavender-deep); border-color: var(--border-lavender);" onclick="showToast('AI wording polish will be connected in our next step! ✨')">✨ Polish</button>
-              ${state.projects.length > 1 ? `<button type="button" class="btn-remove" onclick="removeProject(${idx})">Remove</button>` : ''}
-            </div>
+            ${state.projects.length > 1 ? `<button type="button" class="btn-remove" onclick="removeProject(${idx})">Remove</button>` : ''}
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -289,8 +289,13 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Description</label>
-            <textarea class="form-textarea" style="min-height: 80px;" placeholder="What did you build and what makes you proud of it?" oninput="state.projects[${idx}].description = this.value">${escapeHtml(pr.description)}</textarea>
+            <div class="field-label-row">
+              <label class="form-label" for="project-desc-${idx}">Description</label>
+              <button type="button" id="polish-project-btn-${idx}" class="btn-ai-polish" onclick="handlePolishProject(${idx})">✨ Polish with AI</button>
+            </div>
+            <textarea id="project-desc-${idx}" class="form-textarea" style="min-height: 80px;" placeholder="What did you build and what makes you proud of it?" oninput="state.projects[${idx}].description = this.value">${escapeHtml(pr.description)}</textarea>
+            <p class="ai-privacy-note">🔒 Your text is sent to Google's AI. Please don't include private information.</p>
+            <div id="project-ai-box-${idx}" class="ai-suggestion-box" aria-live="polite"></div>
           </div>
           <div class="form-group">
             <label class="form-label">Project Link <span class="form-hint">(optional)</span></label>
@@ -337,6 +342,128 @@
     window.removeSkill = (idx) => { state.skills.splice(idx, 1); renderSkills(); };
     window.removeProject = (idx) => { state.projects.splice(idx, 1); renderProjects(); };
     window.removeExperience = (idx) => { state.experience.splice(idx, 1); renderExperience(); };
+
+    // ==================== AI WRITING HELPER (Polish with AI) ====================
+    const AI_NAP_MESSAGE = 'Our AI helper is taking a little nap 😴 Please try again in a moment.';
+    const bioAiBox = document.getElementById('bio-ai-box');
+    const polishBioBtn = document.getElementById('polish-bio-btn');
+
+    function hideAiBox(boxEl) {
+      if (!boxEl) return;
+      boxEl.classList.remove('visible');
+      boxEl.innerHTML = '';
+    }
+
+    function showAiErrorBox(boxEl, message) {
+      if (!boxEl) return;
+      boxEl.classList.add('visible');
+      boxEl.innerHTML = `
+        <div class="ai-suggestion-header">
+          <span class="ai-suggestion-badge">🌸 AI Helper</span>
+          <button type="button" class="btn-remove ai-dismiss-btn">Dismiss</button>
+        </div>
+        <p class="ai-suggestion-error">${escapeHtml(message)}</p>
+      `;
+      boxEl.querySelector('.ai-dismiss-btn')?.addEventListener('click', () => hideAiBox(boxEl));
+    }
+
+    function showAiSuggestionBox(boxEl, suggestion, onApprove) {
+      if (!boxEl) return;
+      boxEl.classList.add('visible');
+      boxEl.innerHTML = `
+        <div class="ai-suggestion-header">
+          <span class="ai-suggestion-badge">✨ AI Suggestion</span>
+          <span class="form-hint">Review before using</span>
+        </div>
+        <div class="ai-suggestion-text">${escapeHtml(suggestion)}</div>
+        <div class="ai-suggestion-actions">
+          <button type="button" class="btn btn-primary btn-sm ai-use-btn">Use This 💖</button>
+          <button type="button" class="btn btn-secondary btn-sm ai-keep-btn">Keep Mine</button>
+        </div>
+      `;
+      boxEl.querySelector('.ai-use-btn')?.addEventListener('click', () => {
+        onApprove(suggestion);
+        hideAiBox(boxEl);
+        showToast('Updated with AI polish! 💖');
+      });
+      boxEl.querySelector('.ai-keep-btn')?.addEventListener('click', () => {
+        hideAiBox(boxEl);
+        showToast('Kept your original words 🌸');
+      });
+    }
+
+    async function runAiPolish({ buttonEl, boxEl, text, kind, projectTitle, onApprove }) {
+      const cleaned = (text || '').trim();
+      if (!cleaned) {
+        const emptyMsg = kind === 'project'
+          ? 'Oops, please write a short project description first before polishing 🌸'
+          : 'Oops, please write a short bio first before polishing 🌸';
+        showAiErrorBox(boxEl, emptyMsg);
+        showToast(emptyMsg);
+        return;
+      }
+
+      const originalLabel = '✨ Polish with AI';
+      buttonEl.disabled = true;
+      buttonEl.textContent = 'Polishing… ✨';
+      hideAiBox(boxEl);
+
+      try {
+        const res = await polishWithAI({ text: cleaned, kind, projectTitle });
+        if (res.status === 401) {
+          window.location.href = '/login?next=/create&reason=auth';
+          return;
+        }
+        if (!res.ok || !res.data?.suggestion) {
+          const errMsg = res.data?.error || AI_NAP_MESSAGE;
+          showAiErrorBox(boxEl, errMsg);
+          showToast(errMsg);
+          return;
+        }
+
+        showAiSuggestionBox(boxEl, res.data.suggestion, onApprove);
+      } catch (_) {
+        showAiErrorBox(boxEl, AI_NAP_MESSAGE);
+        showToast(AI_NAP_MESSAGE);
+      } finally {
+        buttonEl.disabled = false;
+        buttonEl.textContent = originalLabel;
+      }
+    }
+
+    polishBioBtn.addEventListener('click', () => {
+      runAiPolish({
+        buttonEl: polishBioBtn,
+        boxEl: bioAiBox,
+        text: bioEl.value,
+        kind: 'bio',
+        onApprove: (suggestion) => {
+          bioEl.value = suggestion;
+          state.bio = suggestion;
+        }
+      });
+    });
+
+    window.handlePolishProject = (idx) => {
+      const textarea = document.getElementById(`project-desc-${idx}`);
+      const boxEl = document.getElementById(`project-ai-box-${idx}`);
+      const btnEl = document.getElementById(`polish-project-btn-${idx}`);
+      if (!textarea || !boxEl || !btnEl) return;
+
+      runAiPolish({
+        buttonEl: btnEl,
+        boxEl,
+        text: textarea.value,
+        kind: 'project',
+        projectTitle: state.projects[idx]?.title || '',
+        onApprove: (suggestion) => {
+          textarea.value = suggestion;
+          if (state.projects[idx]) {
+            state.projects[idx].description = suggestion;
+          }
+        }
+      });
+    };
 
     document.getElementById('add-education-btn').addEventListener('click', () => {
       state.education.push({ degree: '', institute: '', dates: '' });
