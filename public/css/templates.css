@@ -431,8 +431,18 @@
 
 .preview-browser-shell.mobile-mode .tpl-blossom,
 .preview-browser-shell.mobile-mode .tpl-petal,
-.preview-browser-shell.mobile-mode .tpl-lavender .pf-main {
+.preview-browser-shell.mobile-mode .tpl-lavender .pf-main,
+.preview-browser-shell.mobile-mode .tpl-lavender .pf-sidebar {
   padding: 24px 18px;
+}
+
+.preview-browser-shell.mobile-mode .tpl-lavender .pf-sidebar {
+  border-right: none;
+  border-bottom: 1.5px solid #DDD2FF;
+}
+
+.preview-browser-shell.mobile-mode .tpl-blossom .pf-hero {
+  padding: 26px 18px;
 }
 
 .preview-browser-shell.mobile-mode .tpl-petal .pf-hero {
@@ -447,6 +457,10 @@
   .tpl-lavender .pf-sidebar {
     border-right: none;
     border-bottom: 1.5px solid #DDD2FF;
+    padding: 28px 20px;
+  }
+  .tpl-blossom .pf-hero {
+    padding: 28px 20px;
   }
   .pf-projects-grid {
     grid-template-columns: 1fr;

@@ -221,10 +221,12 @@ async function updateMyTemplate(template) {
   });
 }
 
-async function updateMyPublishStatus(published) {
+async function updateMyPublishStatus(published, slug) {
+  const body = { published: Boolean(published) };
+  if (slug !== undefined) body.slug = slug;
   return apiRequest('/api/portfolio/publish', {
     method: 'PATCH',
-    body: JSON.stringify({ published: Boolean(published) })
+    body: JSON.stringify(body)
   });
 }
 

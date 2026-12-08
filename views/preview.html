@@ -80,7 +80,7 @@
         <section id="published-banner" class="published-banner" aria-live="polite">
           <div style="font-size: 2rem; margin-bottom: 6px;">🎉✨🌸</div>
           <h2 style="font-size: 2rem; margin-bottom: 6px;">Your Portfolio Is Live! 🎉</h2>
-          <p style="color: var(--plum-muted);">Share your link with the world.</p>
+          <p style="color: var(--plum-muted);">Anyone can open this link without logging in — share it with teachers, recruiters, and friends!</p>
 
           <div class="share-link-box">
             <span id="published-share-url" class="share-link-text"></span>
@@ -88,7 +88,7 @@
           </div>
 
           <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-            <a id="view-live-link" href="#" class="btn btn-secondary btn-sm">View Live Page 👀</a>
+            <a id="view-live-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Public Page 👀</a>
             <a href="/dashboard" class="btn btn-lavender btn-sm">Go to My Portfolio 🌸</a>
           </div>
         </section>
@@ -111,12 +111,45 @@
             <button id="view-mobile-btn" type="button" class="segmented-btn">📱 Mobile</button>
           </div>
 
-          <!-- Edit & Publish Actions -->
+          <!-- Primary Preview Action Buttons -->
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <a href="/create" class="btn btn-secondary btn-sm">Edit Details ✏️</a>
-            <button id="publish-btn" type="button" class="btn btn-primary">Publish My Portfolio 🚀</button>
+            <a href="/templates" class="btn btn-lavender btn-sm">Change Template 🎀</a>
+            <button id="toolbar-publish-btn" type="button" class="btn btn-primary btn-sm">Publish My Portfolio 🚀</button>
           </div>
         </div>
+
+        <!-- ==================== PUBLISH & LINK NAME PANEL ==================== -->
+        <section id="publish-panel" class="publish-panel">
+          <div class="publish-privacy-note">
+            <span>🔒 Only share information you're happy for anyone to see.</span>
+          </div>
+
+          <div id="publish-alert" class="alert-banner" role="alert" aria-live="polite"></div>
+
+          <label class="form-label" for="publish-slug-input">
+            Choose Your Public Link Name <span class="form-hint">(lowercase letters, numbers, and dashes only — must be unique)</span>
+          </label>
+          <div class="publish-slug-row">
+            <div class="slug-input-wrap">
+              <span id="publish-slug-prefix" class="slug-prefix">/p/</span>
+              <input
+                id="publish-slug-input"
+                class="form-input"
+                type="text"
+                placeholder="ayesha-khan"
+                maxlength="60"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+            <button id="publish-btn" type="button" class="btn btn-primary">Publish My Portfolio 🚀</button>
+            <button id="unpublish-btn" type="button" class="btn btn-secondary" style="display: none;">Unpublish (Draft) 🌷</button>
+          </div>
+          <p class="form-hint" style="margin-top: 8px;">
+            Example: <code>ayesha-khan</code> or <code>sana-2026</code>. Once published, anyone can visit your link without logging in ✨
+          </p>
+        </section>
 
         <!-- ==================== LIVE PORTFOLIO FRAME ==================== -->
         <div id="preview-shell" class="preview-browser-shell">
@@ -127,7 +160,7 @@
               <span class="browser-dot dot-blush"></span>
             </div>
             <span id="preview-url-bar" class="browser-url-pill" style="margin: 0;"></span>
-            <span id="preview-status-chip" class="chip" style="padding: 3px 11px; font-size: 0.74rem;">Draft Preview ✨</span>
+            <span id="preview-status-chip" class="chip" style="padding: 3px 11px; font-size: 0.74rem;">Private Draft ✨</span>
           </div>
 
           <div id="preview-mount"></div>
@@ -145,6 +178,8 @@
 
   <script src="/js/data.js"></script>
   <script>
+    const STRICT_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
     const loadingEl = document.getElementById('preview-loading');
     const emptyEl = document.getElementById('preview-empty');
     const contentEl = document.getElementById('preview-content');
@@ -157,12 +192,21 @@
     const publishedShareUrl = document.getElementById('published-share-url');
     const viewLiveLink = document.getElementById('view-live-link');
     const copyPublishedBtn = document.getElementById('copy-published-btn');
+
+    const publishAlert = document.getElementById('publish-alert');
+    const publishSlugPrefix = document.getElementById('publish-slug-prefix');
+    const publishSlugInput = document.getElementById('publish-slug-input');
     const publishBtn = document.getElementById('publish-btn');
+    const toolbarPublishBtn = document.getElementById('toolbar-publish-btn');
+    const unpublishBtn = document.getElementById('unpublish-btn');
+
     const desktopBtn = document.getElementById('view-desktop-btn');
     const mobileBtn = document.getElementById('view-mobile-btn');
     const tplBtns = document.querySelectorAll('.tpl-switch-btn');
 
     let portfolio = null;
+
+    publishSlugPrefix.textContent = `${window.location.host}/p/`;
 
     function renderPreview() {
       if (!portfolio) return;
@@ -173,16 +217,21 @@
       previewUrlBar.textContent = url.replace(/^https?:\/\//, '');
       publishedShareUrl.textContent = url;
       viewLiveLink.href = `/p/${portfolio.slug}`;
+      if (document.activeElement !== publishSlugInput) {
+        publishSlugInput.value = portfolio.slug || '';
+      }
 
       if (portfolio.published) {
         publishedBanner.classList.add('visible');
-        publishBtn.textContent = 'Unpublish (Make Draft) 🌷';
-        publishBtn.className = 'btn btn-lavender btn-sm';
+        publishBtn.textContent = 'Save Link & Keep Live 💖';
+        toolbarPublishBtn.textContent = 'Update Live Portfolio 🚀';
+        unpublishBtn.style.display = 'inline-flex';
         previewStatusChip.textContent = 'Live & Published 🎉';
       } else {
         publishedBanner.classList.remove('visible');
         publishBtn.textContent = 'Publish My Portfolio 🚀';
-        publishBtn.className = 'btn btn-primary';
+        toolbarPublishBtn.textContent = 'Publish My Portfolio 🚀';
+        unpublishBtn.style.display = 'none';
         previewStatusChip.textContent = 'Private Draft ✨';
       }
 
@@ -190,6 +239,12 @@
         btn.classList.toggle('active', btn.dataset.tpl === activeTpl);
       });
     }
+
+    publishSlugInput.addEventListener('input', () => {
+      setBannerMessage(publishAlert, '', '');
+      const typed = publishSlugInput.value.trim();
+      previewUrlBar.textContent = `${window.location.host}/p/${typed || portfolio?.slug || ''}`;
+    });
 
     tplBtns.forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -218,24 +273,68 @@
       desktopBtn.classList.remove('active');
     });
 
-    publishBtn.addEventListener('click', async () => {
+    async function handlePublish() {
       if (!portfolio) return;
-      const nextPublished = !portfolio.published;
+      setBannerMessage(publishAlert, '', '');
+
+      const chosenSlug = publishSlugInput.value.trim();
+      if (!chosenSlug) {
+        setBannerMessage(publishAlert, 'error', 'Oops, please choose a portfolio link name 🌸');
+        publishSlugInput.focus();
+        publishSlugInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (!STRICT_SLUG_REGEX.test(chosenSlug)) {
+        setBannerMessage(publishAlert, 'error', 'Oops, use only lowercase letters, numbers, and dashes for your link name (like ayesha-khan) 🌸');
+        publishSlugInput.focus();
+        publishSlugInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
       publishBtn.disabled = true;
-      const res = await updateMyPublishStatus(nextPublished);
+      toolbarPublishBtn.disabled = true;
+      publishBtn.textContent = 'Publishing… ✨';
+
+      const res = await updateMyPublishStatus(true, chosenSlug);
+
       publishBtn.disabled = false;
+      toolbarPublishBtn.disabled = false;
+
+      if (res.status === 401) {
+        window.location.href = '/login?next=/preview&reason=auth';
+        return;
+      }
+
+      if (res.ok && res.data?.portfolio) {
+        portfolio = res.data.portfolio;
+        publishSlugInput.value = portfolio.slug;
+        renderPreview();
+        publishedBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Your Portfolio Is Live! 🎉');
+      } else {
+        const errMsg = res.data?.error || 'Oops, couldn\'t publish right now. Please try again 🌸';
+        setBannerMessage(publishAlert, 'error', errMsg);
+        showToast(errMsg);
+        renderPreview();
+      }
+    }
+
+    publishBtn.addEventListener('click', handlePublish);
+    toolbarPublishBtn.addEventListener('click', handlePublish);
+
+    unpublishBtn.addEventListener('click', async () => {
+      if (!portfolio) return;
+      unpublishBtn.disabled = true;
+      const res = await updateMyPublishStatus(false);
+      unpublishBtn.disabled = false;
 
       if (res.ok && res.data?.portfolio) {
         portfolio = res.data.portfolio;
         renderPreview();
-        if (portfolio.published) {
-          publishedBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          showToast('Your portfolio is live! 🎉');
-        } else {
-          showToast('Portfolio moved back to draft 🌸');
-        }
+        showToast('Portfolio moved back to draft 🌸');
       } else {
-        showToast(res.data?.error || 'Oops, couldn\'t update publish status right now 🌸');
+        showToast(res.data?.error || 'Oops, couldn\'t update status right now 🌸');
       }
     });
 

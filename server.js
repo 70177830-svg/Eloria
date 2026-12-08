@@ -321,11 +321,12 @@ app.patch('/api/portfolio/template', requireAuth, async (req, res) => {
   }
 });
 
-// Publish or unpublish the logged-in student's OWN portfolio
+// Publish or unpublish the logged-in student's OWN portfolio (with optional link name)
 app.patch('/api/portfolio/publish', requireAuth, async (req, res) => {
   try {
     const published = Boolean(req.body?.published);
-    const updated = await updatePortfolioPublished(req.authUser.id, published);
+    const requestedSlug = req.body?.slug !== undefined ? String(req.body.slug) : undefined;
+    const updated = await updatePortfolioPublished(req.authUser.id, published, requestedSlug);
     if (!updated) {
       return res.status(404).json({
         error: 'Please save your portfolio details before publishing 🌸',
@@ -333,7 +334,7 @@ app.patch('/api/portfolio/publish', requireAuth, async (req, res) => {
       });
     }
     return res.json({
-      message: published ? 'Your portfolio is live! 🎉' : 'Portfolio moved back to draft 🌸',
+      message: published ? 'Your Portfolio Is Live! 🎉' : 'Portfolio moved back to draft 🌸',
       portfolio: updated
     });
   } catch (err) {
