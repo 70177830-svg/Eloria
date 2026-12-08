@@ -26,8 +26,8 @@
       </ul>
 
       <div class="nav-actions">
-        <a href="/login" class="nav-link">Log In</a>
-        <a href="/create" class="btn btn-primary btn-sm">Create My Portfolio 💖</a>
+        <a href="/dashboard" class="nav-link active">My Portfolio 🌸</a>
+        <button type="button" class="btn btn-secondary btn-sm nav-logout-btn">Log Out</button>
       </div>
 
       <button id="mobile-menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
@@ -37,8 +37,8 @@
       <a href="/">Home</a>
       <a href="/#how-it-works">How It Works</a>
       <a href="/templates">Templates</a>
-      <a href="/login">Log In</a>
-      <a href="/create" class="btn btn-primary">Create My Portfolio 💖</a>
+      <a href="/dashboard">My Portfolio 🌸</a>
+      <button type="button" class="btn btn-secondary mobile-logout-btn">Log Out</button>
     </nav>
   </header>
 
@@ -54,7 +54,7 @@
       <section id="dash-empty" class="empty-state-card" style="display: none;">
         <div style="font-size: 2.5rem; margin-bottom: 10px;">🌷✨</div>
         <h1 id="dash-empty-heading" style="font-size: clamp(1.85rem, 4vw, 2.5rem); margin-bottom: 10px;">
-          Welcome to Eloria 🌸
+          Welcome back 🌸
         </h1>
         <p style="color: var(--plum-muted); max-width: 540px; margin: 0 auto 26px;">
           You're all signed in! Let's create your student portfolio — add your bio, education, skills, and projects in just a few cozy minutes.
@@ -72,7 +72,7 @@
           <span class="deco-dot" style="top: 20px; right: 24px; font-size: 1.4rem;">🦋</span>
 
           <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px;">
-            <span id="dash-status-pill" class="status-pill"><span class="status-dot"></span> Live &amp; Shareable</span>
+            <span id="dash-status-pill" class="status-pill"><span class="status-dot"></span> Published ✅</span>
             <span id="dash-template-chip" class="chip chip-lavender">Template: Blossom 🌸</span>
           </div>
 
@@ -85,11 +85,11 @@
 
           <!-- Primary Dashboard Action Buttons -->
           <div class="dashboard-actions">
-            <a href="/create" class="btn btn-primary">Edit Details ✏️</a>
+            <a href="/create?from=dashboard" class="btn btn-primary">Edit Details ✏️</a>
             <a href="/templates" class="btn btn-secondary">Change Template 🎀</a>
             <a id="dash-live-btn" href="#" class="btn btn-lavender">View Live Page 👀</a>
             <button id="dash-copy-btn" type="button" class="btn btn-secondary">Copy Link 🔗</button>
-            <button id="dash-publish-btn" type="button" class="btn btn-secondary">Publish 🚀</button>
+            <button id="dash-publish-btn" type="button" class="btn btn-secondary">Publish Now 🚀</button>
           </div>
         </section>
 
@@ -104,7 +104,7 @@
 
             <div style="background: var(--cream-white); border: 1.5px solid var(--border-pink); border-radius: 16px; padding: 16px; margin-bottom: 20px;">
               <p id="dash-link-label" style="font-size: 0.78rem; color: var(--plum-muted); margin-bottom: 6px;">Public portfolio address</p>
-              <p id="dash-share-url" class="share-link-text" style="font-weight: 600; color: var(--rose-deep);"></p>
+              <a id="dash-share-url" href="#" class="share-link-text" style="font-weight: 600; color: var(--rose-deep); display: inline-block;"></a>
             </div>
 
             <!-- Student Mini Card -->
@@ -121,7 +121,7 @@
           <article class="card">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
               <h2 style="font-size: 1.4rem;">Portfolio Overview 🌷</h2>
-              <a href="/create" class="btn btn-ghost btn-sm">Update ✏️</a>
+              <a href="/create?from=dashboard" class="btn btn-ghost btn-sm">Update ✏️</a>
             </div>
 
             <div id="dash-overview-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
@@ -147,6 +147,7 @@
     const copyBtn = document.getElementById('dash-copy-btn');
 
     let portfolio = null;
+    let currentUser = null;
 
     function renderDashboard() {
       if (!portfolio) return;
@@ -160,22 +161,27 @@
 
       if (portfolio.published) {
         statusPill.className = 'status-pill';
-        statusPill.innerHTML = '<span class="status-dot"></span> Live &amp; Shareable';
+        statusPill.innerHTML = '<span class="status-dot"></span> Published ✅';
         welcomeSubtext.textContent = 'Your student portfolio is blooming and ready to share. Update your projects, try a new template, or copy your link anytime.';
-        linkLabel.textContent = 'Public portfolio address (Live 🎉)';
-        publishBtn.textContent = 'Set as Draft 🌷';
+        linkLabel.textContent = 'Public portfolio link (Published ✅)';
+        publishBtn.textContent = 'Set as Draft 📝';
       } else {
         statusPill.className = 'status-pill draft';
-        statusPill.innerHTML = '<span class="status-dot"></span> Private Draft (Only Visible to You)';
+        statusPill.innerHTML = '<span class="status-dot"></span> Draft 📝';
         welcomeSubtext.textContent = 'Your portfolio is safely saved as a private draft. Preview it and click Publish whenever you are ready to share your link!';
-        linkLabel.textContent = 'Your reserved portfolio address (publish to share)';
+        linkLabel.textContent = 'Your portfolio link (Draft 📝 — publish to share publicly)';
         publishBtn.textContent = 'Publish Now 🚀';
       }
 
-      document.getElementById('dash-welcome-heading').textContent = `Welcome back, ${portfolio.fullName} 🌸`;
+      const displayName = portfolio.fullName || currentUser?.name || '';
+      document.getElementById('dash-welcome-heading').textContent = displayName
+        ? `Welcome back, ${displayName} 🌸`
+        : 'Welcome back 🌸';
       document.getElementById('dash-template-chip').textContent = `Template: ${tplInfo.name}`;
       document.getElementById('dash-live-btn').href = livePath;
-      document.getElementById('dash-share-url').textContent = shareUrl;
+      const shareUrlEl = document.getElementById('dash-share-url');
+      shareUrlEl.textContent = shareUrl;
+      shareUrlEl.href = livePath;
       document.getElementById('dash-student-name').textContent = portfolio.fullName;
 
       const firstDegree = portfolio.education?.[0]?.degree || portfolio.tagline || 'Student Portfolio';
@@ -238,9 +244,11 @@
         return;
       }
 
+      currentUser = res.data.user || null;
+
       if (!res.data.exists || !res.data.portfolio) {
-        const displayName = res.data.user?.name ? `, ${res.data.user.name}` : '';
-        document.getElementById('dash-empty-heading').textContent = `Welcome${displayName} 🌸`;
+        const displayName = currentUser?.name ? `, ${currentUser.name}` : '';
+        document.getElementById('dash-empty-heading').textContent = `Welcome back${displayName} 🌸`;
         emptyEl.style.display = 'block';
         return;
       }

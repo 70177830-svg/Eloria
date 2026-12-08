@@ -174,6 +174,7 @@ async function apiRequest(url, options = {}) {
 
   const response = await fetch(url, {
     credentials: 'same-origin',
+    cache: 'no-store',
     ...options,
     headers
   });
@@ -192,7 +193,15 @@ async function fetchAuthStatus() {
   return null;
 }
 
-async function logoutUser() {
+let isLoggingOut = false;
+
+async function logoutUser(triggerEl) {
+  if (isLoggingOut) return;
+  isLoggingOut = true;
+  if (triggerEl && triggerEl instanceof HTMLElement) {
+    triggerEl.disabled = true;
+    triggerEl.textContent = 'Logging out… 🌸';
+  }
   try {
     await apiRequest('/api/auth/logout', { method: 'POST' });
     sessionStorage.removeItem('eloria_preferred_template');
@@ -201,6 +210,14 @@ async function logoutUser() {
   setTimeout(() => {
     window.location.href = '/';
   }, 450);
+}
+
+function bindLogoutButtons(root = document) {
+  root.querySelectorAll('.nav-logout-btn, .mobile-logout-btn').forEach((btn) => {
+    if (btn.dataset.logoutBound === 'true') return;
+    btn.dataset.logoutBound = 'true';
+    btn.addEventListener('click', () => logoutUser(btn));
+  });
 }
 
 async function fetchMyPortfolio() {
@@ -328,7 +345,7 @@ async function syncNavbarAuth() {
       <a href="/dashboard" class="nav-link ${isDash ? 'active' : ''}">My Portfolio 🌸</a>
       <button type="button" class="btn btn-secondary btn-sm nav-logout-btn">Log Out</button>
     `;
-    navActions.querySelector('.nav-logout-btn')?.addEventListener('click', logoutUser);
+    bindLogoutButtons(navActions);
   }
 
   if (mobileMenu) {
@@ -337,14 +354,18 @@ async function syncNavbarAuth() {
       loginLink.href = '/dashboard';
       loginLink.textContent = 'My Portfolio 🌸';
     }
+    const createLink = mobileMenu.querySelector('a[href="/create"]');
+    if (createLink) {
+      createLink.remove();
+    }
     if (!mobileMenu.querySelector('.mobile-logout-btn')) {
       const logoutBtn = document.createElement('button');
       logoutBtn.type = 'button';
       logoutBtn.className = 'btn btn-secondary mobile-logout-btn';
-      logoutBtn.textContent = 'Log Out 🌸';
-      logoutBtn.addEventListener('click', logoutUser);
+      logoutBtn.textContent = 'Log Out';
       mobileMenu.appendChild(logoutBtn);
     }
+    bindLogoutButtons(mobileMenu);
   }
 }
 
@@ -359,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  bindLogoutButtons();
   syncNavbarAuth();
 });
 

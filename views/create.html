@@ -26,8 +26,8 @@
       </ul>
 
       <div class="nav-actions">
-        <a href="/login" class="nav-link">Log In</a>
-        <a href="/create" class="btn btn-primary btn-sm">Create My Portfolio 💖</a>
+        <a href="/dashboard" class="nav-link">My Portfolio 🌸</a>
+        <button type="button" class="btn btn-secondary btn-sm nav-logout-btn">Log Out</button>
       </div>
 
       <button id="mobile-menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
@@ -37,8 +37,8 @@
       <a href="/">Home</a>
       <a href="/#how-it-works">How It Works</a>
       <a href="/templates">Templates</a>
-      <a href="/login">Log In</a>
-      <a href="/create" class="btn btn-primary">Create My Portfolio 💖</a>
+      <a href="/dashboard">My Portfolio 🌸</a>
+      <button type="button" class="btn btn-secondary mobile-logout-btn">Log Out</button>
     </nav>
   </header>
 
@@ -53,8 +53,8 @@
 
       <!-- Page Header -->
       <div class="section-header" style="margin-bottom: 30px;">
-        <h1 class="section-title">Let's Build Your Story 📝</h1>
-        <p class="section-subtitle">Fill in what you're proud of — everything saves safely to your private account.</p>
+        <h1 id="create-page-title" class="section-title">Let's Build Your Story 📝</h1>
+        <p id="create-page-subtitle" class="section-subtitle">Fill in what you're proud of — everything saves safely to your private account.</p>
       </div>
 
       <!-- Loading state -->
@@ -169,7 +169,7 @@
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
           <button type="button" id="fill-sample-btn" class="btn btn-ghost btn-sm">Fill Sample Ideas ✨</button>
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            <a id="back-dashboard-btn" href="/dashboard" class="btn btn-secondary">Back to My Portfolio</a>
             <button id="save-continue-btn" type="submit" class="btn btn-primary btn-lg">Save &amp; Continue 💖</button>
           </div>
         </div>
@@ -187,15 +187,24 @@
   <script src="/js/data.js"></script>
   <script>
     const MAX_PHOTO_SIZE_BYTES = 1024 * 1024; // 1 MB
+    const fromDashboard = new URLSearchParams(window.location.search).get('from') === 'dashboard';
 
     let state = createEmptyPortfolio('');
     let slugManuallyEdited = false;
+    let hasExistingPortfolio = false;
 
     const loadingEl = document.getElementById('create-loading');
     const formEl = document.getElementById('portfolio-form');
     const formAlertEl = document.getElementById('form-alert');
     const formAlertBottomEl = document.getElementById('form-alert-bottom');
     const saveBtn = document.getElementById('save-continue-btn');
+    const backDashBtn = document.getElementById('back-dashboard-btn');
+    const pageTitleEl = document.getElementById('create-page-title');
+    const pageSubtitleEl = document.getElementById('create-page-subtitle');
+
+    function getDefaultSaveLabel() {
+      return (fromDashboard && hasExistingPortfolio) ? 'Save Changes 💖' : 'Save & Continue 💖';
+    }
 
     function showFormAlert(type, message) {
       setBannerMessage(formAlertEl, type, message);
@@ -632,21 +641,34 @@
           showFormAlert('error', errMsg);
           showToast(errMsg);
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Save & Continue 💖';
+          saveBtn.textContent = getDefaultSaveLabel();
           return;
         }
 
         state = res.data.portfolio;
+        hasExistingPortfolio = true;
         try { sessionStorage.removeItem('eloria_preferred_template'); } catch (_) {}
-        showFormAlert('success', 'Saved! 💖 Taking you to pick your template…');
-        showToast('Saved! 💖');
-        setTimeout(() => {
-          window.location.href = '/templates';
-        }, 550);
+
+        if (fromDashboard) {
+          const liveNote = state.published
+            ? 'Saved! 💖 Your live portfolio page is updated too 🎉'
+            : 'Saved! 💖 Taking you back to My Portfolio…';
+          showFormAlert('success', liveNote);
+          showToast(state.published ? 'Saved! Live page updated 💖' : 'Saved! 💖');
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 600);
+        } else {
+          showFormAlert('success', 'Saved! 💖 Taking you to pick your template…');
+          showToast('Saved! 💖');
+          setTimeout(() => {
+            window.location.href = '/templates';
+          }, 550);
+        }
       } catch (_) {
         showFormAlert('error', 'Oops, we had trouble saving right now. Please try again 🌸');
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save & Continue 💖';
+        saveBtn.textContent = getDefaultSaveLabel();
       }
     });
 
@@ -666,12 +688,23 @@
       }
 
       if (res.data.exists && res.data.portfolio) {
+        hasExistingPortfolio = true;
         state = {
           ...createEmptyPortfolio(res.data.user?.name || ''),
           ...res.data.portfolio
         };
         slugManuallyEdited = Boolean(res.data.portfolio.slug);
+        document.title = 'Edit Portfolio Details ✏️ — Eloria';
+        pageTitleEl.textContent = 'Edit Your Story ✏️';
+        pageSubtitleEl.textContent = state.published
+          ? 'Update your saved details below — saving updates your live portfolio page right away ✨'
+          : 'Update your saved details below — everything saves safely to your private account.';
+        saveBtn.textContent = getDefaultSaveLabel();
+        if (fromDashboard && backDashBtn) {
+          backDashBtn.textContent = '← Back to My Portfolio';
+        }
       } else {
+        hasExistingPortfolio = false;
         state = createEmptyPortfolio(res.data.user?.name || '');
         slugManuallyEdited = false;
       }
