@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eloria 🌸 — Where student stories bloom</title>
+  <meta name="description" content="Eloria turns your skills, studies and projects into an elegant portfolio website in minutes.">
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <!-- Google Fonts: Playfair Display (headings) & Poppins (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-link" aria-label="Eloria Home">
+        <img src="/images/logo.png" alt="Eloria logo" class="brand-logo-img">
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link active">Home</a></li>
+        <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="/templates" class="nav-link">Templates</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-link">Log In</a>
+        <a href="/create" class="btn btn-primary btn-sm">Create My Portfolio 💖</a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile Navigation">
+      <a href="/">Home</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="/templates">Templates</a>
+      <a href="/login">Log In</a>
+      <a href="/create" class="btn btn-primary">Create My Portfolio 💖</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero">
+      <div class="ambient-blob" style="width: 340px; height: 340px; background: rgba(255, 214, 231, 0.75); top: -80px; left: -90px;"></div>
+      <div class="ambient-blob" style="width: 360px; height: 360px; background: rgba(184, 164, 244, 0.35); bottom: -100px; right: -80px;"></div>
+
+      <div class="container hero-grid">
+        <div>
+          <span class="pill-badge">Made for students &amp; fresh graduates 🎓</span>
+          <h1 class="hero-title">
+            Your Journey, <span class="highlight">Beautifully Showcased</span> ✨
+          </h1>
+          <p class="hero-subtitle">
+            Eloria turns your skills, studies and projects into an elegant portfolio website in minutes - no coding, no stress, just you at your very best.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="/create" class="btn btn-primary btn-lg">Create My Portfolio 💖</a>
+            <a href="/templates" class="btn btn-secondary btn-lg">Explore Templates 🎀</a>
+          </div>
+
+          <p class="hero-tagline">🌸 Eloria — Where student stories bloom ✨</p>
+        </div>
+
+        <!-- Cute Live Portfolio Mockup Card -->
+        <div class="hero-visual-card">
+          <span class="deco-dot" style="top: -14px; right: -10px; font-size: 1.4rem;">🦋</span>
+          <span class="deco-dot" style="top: 14px; left: -14px; font-size: 1.2rem;">✨</span>
+
+          <div class="browser-dots">
+            <span class="browser-dot dot-rose"></span>
+            <span class="browser-dot dot-lavender"></span>
+            <span class="browser-dot dot-blush"></span>
+            <span class="browser-url-pill">eloria.app/p/ayesha-khan</span>
+          </div>
+
+          <div class="mini-profile-banner">
+            <div class="avatar-circle">AK</div>
+            <h3 style="font-size: 1.35rem; margin-bottom: 4px;">Ayesha Khan 🌸</h3>
+            <p style="font-size: 0.84rem; color: var(--rose-deep); font-weight: 600;">BS Computer Science · Class of 2026</p>
+            <p style="font-size: 0.82rem; color: var(--plum-muted); margin-top: 6px;">
+              Building warm, human-centered web apps and thoughtful campus projects.
+            </p>
+            <div class="mini-chips">
+              <span class="chip">JavaScript</span>
+              <span class="chip chip-lavender">Node.js</span>
+              <span class="chip">UI/UX Design</span>
+              <span class="chip chip-lavender">Figma</span>
+            </div>
+          </div>
+
+          <div class="mini-project-strip">
+            <div class="mini-project-box">
+              <strong>BloomStudy 🌷</strong>
+              <span>Smart semester planner for university students</span>
+            </div>
+            <div class="mini-project-box">
+              <strong>CampusReads 📚</strong>
+              <span>Peer-to-peer textbook exchange web app</span>
+            </div>
+          </div>
+
+          <div class="floating-note">🎀 Blossom Template</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soft Wavy Divider into Lavender Section -->
+    <div class="wave-divider" aria-hidden="true">
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path fill="#EEE8FF" d="M0,36 C320,82 620,-10 960,34 C1180,62 1330,44 1440,26 L1440,70 L0,70 Z"></path>
+      </svg>
+    </div>
+
+    <!-- ==================== HOW ELORIA WORKS ==================== -->
+    <section id="how-it-works" class="section section-lavender">
+      <div class="container">
+        <div class="section-header">
+          <span class="pill-badge" style="margin-bottom: 14px;">Simple 4-step journey 🦋</span>
+          <h2 class="section-title">How Eloria Works 🌷</h2>
+          <p class="section-subtitle">Go from blank page to a shareable student portfolio in just a few cozy minutes.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card card-hover step-card">
+            <span class="step-number">1</span>
+            <h3>Share Your Story 📝</h3>
+            <p>Add your education, skills and proudest projects.</p>
+          </article>
+
+          <article class="card card-hover step-card">
+            <span class="step-number">2</span>
+            <h3>Polish with AI ✨</h3>
+            <p>Our gentle AI helper refines your words while keeping your voice.</p>
+          </article>
+
+          <article class="card card-hover step-card">
+            <span class="step-number">3</span>
+            <h3>Pick Your Style 🎀</h3>
+            <p>Choose a template that feels just like you.</p>
+          </article>
+
+          <article class="card card-hover step-card">
+            <span class="step-number">4</span>
+            <h3>Share Your Link 🔗</h3>
+            <p>Publish and send your portfolio to teachers, recruiters and the world.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soft Wavy Divider back to Cream White -->
+    <div class="wave-divider" style="background: #EEE8FF;" aria-hidden="true">
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path fill="#FFF8FB" d="M0,28 C360,74 780,-8 1140,38 C1290,56 1380,44 1440,30 L1440,70 L0,70 Z"></path>
+      </svg>
+    </div>
+
+    <!-- ==================== WHY STUDENTS LOVE ELORIA ==================== -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Why Students Love Eloria 💖</h2>
+          <p class="section-subtitle">Thoughtfully crafted to make you feel confident sending your link anywhere.</p>
+        </div>
+
+        <div class="grid-5">
+          <article class="love-card">
+            <div class="love-card-icon">💻</div>
+            <h3>No Coding Needed 💻</h3>
+            <p>Just fill in a simple, friendly form and watch your website come together effortlessly.</p>
+          </article>
+
+          <article class="love-card">
+            <div class="love-card-icon">🌷</div>
+            <h3>Polished &amp; Professional 🌷</h3>
+            <p>Soft, charming design that still reads clearly and impresses professors and recruiters.</p>
+          </article>
+
+          <article class="love-card">
+            <div class="love-card-icon">🪄</div>
+            <h3>AI Writing Help 🪄</h3>
+            <p>Turn rough notes about your coursework and projects into crisp, confident descriptions.</p>
+          </article>
+
+          <article class="love-card">
+            <div class="love-card-icon">💌</div>
+            <h3>One Link to Share 💌</h3>
+            <p>Pop your personal Eloria link straight onto your CV, LinkedIn, or internship applications.</p>
+          </article>
+
+          <article class="love-card">
+            <div class="love-card-icon">📱</div>
+            <h3>Lovely on Every Screen 📱</h3>
+            <p>Every template automatically adapts to look neat and graceful on laptops, tablets and phones.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soft Wavy Divider into Blush Section -->
+    <div class="wave-divider" aria-hidden="true">
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path fill="#FFECF4" d="M0,40 C280,-4 680,76 1060,24 C1240,0 1360,22 1440,36 L1440,70 L0,70 Z"></path>
+      </svg>
+    </div>
+
+    <!-- ==================== FIND YOUR SIGNATURE LOOK ==================== -->
+    <section class="section section-blush">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Find Your Signature Look 💫</h2>
+          <p class="section-subtitle">Three hand-crafted templates designed to match your personality — switch anytime.</p>
+        </div>
+
+        <div class="grid-3">
+          <!-- Template 1: Blossom -->
+          <article class="template-card">
+            <div class="template-thumb thumb-blossom">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--gradient-brand); margin: 6px auto 10px;"></div>
+              <div class="thumb-bar thumb-bar-plum" style="width: 54%; margin: 0 auto 7px;"></div>
+              <div class="thumb-bar" style="width: 72%; margin: 0 auto 16px;"></div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div style="background: #fff; border: 1px solid #FFD8EE; border-radius: 10px; padding: 10px;">
+                  <div class="thumb-bar thumb-bar-rose" style="width: 65%; margin-bottom: 6px;"></div>
+                  <div class="thumb-bar thumb-bar-soft" style="width: 90%;"></div>
+                </div>
+                <div style="background: #fff; border: 1px solid #FFD8EE; border-radius: 10px; padding: 10px;">
+                  <div class="thumb-bar thumb-bar-lavender" style="width: 65%; margin-bottom: 6px;"></div>
+                  <div class="thumb-bar thumb-bar-soft" style="width: 85%;"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size: 1.35rem; margin-bottom: 4px;">Blossom 🌸</h3>
+              <p style="font-size: 0.9rem; color: var(--plum-muted);">Soft and classic — blush hero, floral charm and airy cards.</p>
+            </div>
+            <div class="template-card-footer">
+              <a href="/p/ayesha-khan?template=blossom" class="btn btn-secondary btn-sm">Preview 👀</a>
+              <a href="/templates" class="btn btn-primary btn-sm">Choose 🎀</a>
+            </div>
+          </article>
+
+          <!-- Template 2: Lavender Dream -->
+          <article class="template-card">
+            <div class="template-thumb thumb-lavender">
+              <div style="background: #EEE8FF; border-radius: 10px; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--dreamy-lavender);"></div>
+                <div class="thumb-bar thumb-bar-plum" style="width: 85%;"></div>
+                <div class="thumb-bar thumb-bar-lavender" style="width: 65%;"></div>
+                <div style="margin-top: auto; display: flex; gap: 4px; flex-wrap: wrap;">
+                  <span style="width: 24px; height: 8px; border-radius: 99px; background: #fff;"></span>
+                  <span style="width: 30px; height: 8px; border-radius: 99px; background: #fff;"></span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 9px; padding: 6px 2px;">
+                <div class="thumb-bar thumb-bar-plum" style="width: 55%;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 95%;"></div>
+                <div style="background: #FAF8FF; border: 1px solid #E5DCFF; border-radius: 10px; padding: 10px; margin-top: 4px;">
+                  <div class="thumb-bar thumb-bar-lavender" style="width: 60%; margin-bottom: 6px;"></div>
+                  <div class="thumb-bar thumb-bar-soft" style="width: 90%;"></div>
+                </div>
+                <div style="background: #FAF8FF; border: 1px solid #E5DCFF; border-radius: 10px; padding: 10px;">
+                  <div class="thumb-bar thumb-bar-rose" style="width: 50%; margin-bottom: 6px;"></div>
+                  <div class="thumb-bar thumb-bar-soft" style="width: 80%;"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size: 1.35rem; margin-bottom: 4px;">Lavender Dream 💜</h3>
+              <p style="font-size: 0.9rem; color: var(--plum-muted);">Modern two-column — dreamy lavender sidebar with structured projects.</p>
+            </div>
+            <div class="template-card-footer">
+              <a href="/p/ayesha-khan?template=lavender" class="btn btn-secondary btn-sm">Preview 👀</a>
+              <a href="/templates" class="btn btn-primary btn-sm">Choose 🎀</a>
+            </div>
+          </article>
+
+          <!-- Template 3: Petal Minimal -->
+          <article class="template-card">
+            <div class="template-thumb thumb-petal">
+              <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #F2DFEA; margin-bottom: 12px;">
+                <div style="width: 34px; height: 34px; border-radius: 50%; background: #FFECF4; border: 1.5px solid #FFD6E7;"></div>
+                <div style="flex: 1;">
+                  <div class="thumb-bar thumb-bar-plum" style="width: 50%; margin-bottom: 6px;"></div>
+                  <div class="thumb-bar thumb-bar-soft" style="width: 72%;"></div>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 9px;">
+                <div class="thumb-bar thumb-bar-soft" style="width: 94%;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 82%;"></div>
+                <div style="border-top: 1px solid #F5E8F0; padding-top: 10px; margin-top: 4px; display: flex; gap: 6px;">
+                  <span style="width: 42px; height: 14px; border-radius: 99px; background: #FFF8FB; border: 1px solid #EBD6E3;"></span>
+                  <span style="width: 48px; height: 14px; border-radius: 99px; background: #FFF8FB; border: 1px solid #EBD6E3;"></span>
+                  <span style="width: 36px; height: 14px; border-radius: 99px; background: #FFF8FB; border: 1px solid #EBD6E3;"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size: 1.35rem; margin-bottom: 4px;">Petal Minimal 🤍</h3>
+              <p style="font-size: 0.9rem; color: var(--plum-muted);">Clean and simple — calm editorial minimalism that puts your work first.</p>
+            </div>
+            <div class="template-card-footer">
+              <a href="/p/ayesha-khan?template=petal" class="btn btn-secondary btn-sm">Preview 👀</a>
+              <a href="/templates" class="btn btn-primary btn-sm">Choose 🎀</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soft Wavy Divider back to Cream White -->
+    <div class="wave-divider" style="background: #FFECF4;" aria-hidden="true">
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path fill="#FFF8FB" d="M0,26 C380,76 760,-6 1120,38 C1280,58 1380,44 1440,26 L1440,70 L0,70 Z"></path>
+      </svg>
+    </div>
+
+    <!-- ==================== A PEEK AT A PORTFOLIO ==================== -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">A Peek at a Portfolio 👀</h2>
+          <p class="section-subtitle">Click through our live sample portfolio to see what your visitors will experience.</p>
+        </div>
+
+        <div class="peek-card">
+          <span class="deco-dot" style="top: 18px; right: 22px;">🌸</span>
+          <span class="peek-label">✨ Sample portfolio</span>
+
+          <div class="peek-layout">
+            <div class="peek-person">
+              <div class="avatar-circle">AK</div>
+              <div>
+                <h3 style="font-size: 1.55rem; margin-bottom: 4px;">Ayesha Khan</h3>
+                <p style="font-weight: 600; color: var(--rose-deep); font-size: 0.95rem;">BS Computer Science 🎓</p>
+                <p style="font-size: 0.9rem; color: var(--plum-muted); margin-top: 6px;">
+                  Final-year student showcasing 3 web projects, 8 technical skills, and campus tech leadership.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px;">
+                  <span class="chip">HTML &amp; CSS</span>
+                  <span class="chip chip-lavender">JavaScript</span>
+                  <span class="chip">Node.js</span>
+                  <span class="chip chip-lavender">UI/UX Design</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; min-width: 210px;">
+              <a href="/p/ayesha-khan" class="btn btn-primary">View Sample Portfolio 👀</a>
+              <a href="/preview" class="btn btn-secondary btn-sm">Try Live Preview ✨</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CLOSING BANNER ==================== -->
+    <section class="section" style="padding-top: 16px;">
+      <div class="container">
+        <div class="cta-banner">
+          <span class="deco-dot" style="top: 22px; left: 26px; font-size: 1.4rem;">🎀</span>
+          <span class="deco-dot" style="bottom: 22px; right: 28px; font-size: 1.4rem;">🦋</span>
+          <h2>Ready to Let Your Work Shine? 🌟</h2>
+          <p>Start with your story today — you can customize every word, switch templates anytime, and share one lovely link.</p>
+          <a href="/create" class="btn btn-primary btn-lg">Create My Portfolio 💖</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/create">Create Portfolio</a>
+        <a href="/templates">Templates</a>
+        <a href="/preview">Preview</a>
+        <a href="/dashboard">My Portfolio</a>
+        <a href="/p/ayesha-khan">Sample Portfolio</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+</body>
+</html>

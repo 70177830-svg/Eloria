@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Portfolio Preview 👀 — Eloria</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/templates.css">
+</head>
+<body>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-link" aria-label="Eloria Home">
+        <img src="/images/logo.png" alt="Eloria logo" class="brand-logo-img">
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="/templates" class="nav-link">Templates</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-link">Log In</a>
+        <a href="/create" class="btn btn-primary btn-sm">Create My Portfolio 💖</a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile Navigation">
+      <a href="/">Home</a>
+      <a href="/#how-it-works">How It Works</a>
+      <a href="/templates">Templates</a>
+      <a href="/login">Log In</a>
+      <a href="/create" class="btn btn-primary">Create My Portfolio 💖</a>
+    </nav>
+  </header>
+
+  <main class="section" style="padding-top: 44px;">
+    <div class="container">
+      <!-- Progress Stepper -->
+      <div class="stepper" aria-label="Portfolio builder steps">
+        <a href="/create" class="step-pill done">✓ 1. Share Your Story 📝</a>
+        <a href="/templates" class="step-pill done">✓ 2. Pick Template 🎀</a>
+        <span class="step-pill active">3. Preview &amp; Publish 🚀</span>
+      </div>
+
+      <!-- Page Header -->
+      <div class="section-header" style="margin-bottom: 30px;">
+        <h1 class="section-title">Your Portfolio Preview 👀</h1>
+        <p class="section-subtitle">Take a moment to review. Does everything look lovely?</p>
+      </div>
+
+      <!-- ==================== PUBLISHED CELEBRATION BANNER ==================== -->
+      <section id="published-banner" class="published-banner" aria-live="polite">
+        <div style="font-size: 2rem; margin-bottom: 6px;">🎉✨🌸</div>
+        <h2 style="font-size: 2rem; margin-bottom: 6px;">Your Portfolio Is Live! 🎉</h2>
+        <p style="color: var(--plum-muted);">Share your link with the world.</p>
+
+        <div class="share-link-box">
+          <span id="published-share-url" class="share-link-text">http://localhost:3000/p/ayesha-khan</span>
+          <button id="copy-published-btn" type="button" class="btn btn-primary btn-sm">Copy Link 🔗</button>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <a id="view-live-link" href="/p/ayesha-khan" class="btn btn-secondary btn-sm">View Live Page 👀</a>
+          <a href="/dashboard" class="btn btn-lavender btn-sm">Go to My Portfolio 🌸</a>
+        </div>
+      </section>
+
+      <!-- ==================== PREVIEW CONTROLS BAR ==================== -->
+      <div class="preview-toolbar">
+        <!-- Quick template switcher -->
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.84rem; font-weight: 600; color: var(--plum-muted);">Style:</span>
+          <div class="segmented-control" role="group" aria-label="Switch template">
+            <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="blossom">Blossom 🌸</button>
+            <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="lavender">Lavender 💜</button>
+            <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="petal">Petal 🤍</button>
+          </div>
+        </div>
+
+        <!-- Desktop / Mobile viewport switch -->
+        <div class="segmented-control" role="group" aria-label="Viewport size">
+          <button id="view-desktop-btn" type="button" class="segmented-btn active">💻 Desktop</button>
+          <button id="view-mobile-btn" type="button" class="segmented-btn">📱 Mobile</button>
+        </div>
+
+        <!-- Edit & Publish Actions -->
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <a href="/create" class="btn btn-secondary btn-sm">Edit Details ✏️</a>
+          <button id="publish-btn" type="button" class="btn btn-primary">Publish My Portfolio 🚀</button>
+        </div>
+      </div>
+
+      <!-- ==================== LIVE PORTFOLIO FRAME ==================== -->
+      <div id="preview-shell" class="preview-browser-shell">
+        <div class="preview-browser-topbar">
+          <div class="browser-dots" style="margin: 0;">
+            <span class="browser-dot dot-rose"></span>
+            <span class="browser-dot dot-lavender"></span>
+            <span class="browser-dot dot-blush"></span>
+          </div>
+          <span id="preview-url-bar" class="browser-url-pill" style="margin: 0;">localhost:3000/p/ayesha-khan</span>
+          <span class="chip" style="padding: 3px 11px; font-size: 0.74rem;">Live Preview ✨</span>
+        </div>
+
+        <div id="preview-mount"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script>
+    const previewMount = document.getElementById('preview-mount');
+    const previewShell = document.getElementById('preview-shell');
+    const previewUrlBar = document.getElementById('preview-url-bar');
+    const publishedBanner = document.getElementById('published-banner');
+    const publishedShareUrl = document.getElementById('published-share-url');
+    const viewLiveLink = document.getElementById('view-live-link');
+    const copyPublishedBtn = document.getElementById('copy-published-btn');
+    const publishBtn = document.getElementById('publish-btn');
+    const desktopBtn = document.getElementById('view-desktop-btn');
+    const mobileBtn = document.getElementById('view-mobile-btn');
+    const tplBtns = document.querySelectorAll('.tpl-switch-btn');
+
+    let portfolio = loadPortfolio();
+
+    function renderPreview() {
+      const activeTpl = portfolio.template || 'blossom';
+      previewMount.innerHTML = renderPortfolioHTML(portfolio, activeTpl);
+
+      const url = getShareUrl(portfolio);
+      previewUrlBar.textContent = url.replace(/^https?:\/\//, '');
+      publishedShareUrl.textContent = url;
+      viewLiveLink.href = `/p/${portfolio.slug || 'ayesha-khan'}`;
+
+      tplBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tpl === activeTpl);
+      });
+    }
+
+    tplBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        portfolio = savePortfolio({ template: btn.dataset.tpl });
+        renderPreview();
+        showToast(`Previewing ${TEMPLATE_INFO[btn.dataset.tpl].name}`);
+      });
+    });
+
+    desktopBtn.addEventListener('click', () => {
+      previewShell.classList.remove('mobile-mode');
+      desktopBtn.classList.add('active');
+      mobileBtn.classList.remove('active');
+    });
+
+    mobileBtn.addEventListener('click', () => {
+      previewShell.classList.add('mobile-mode');
+      mobileBtn.classList.add('active');
+      desktopBtn.classList.remove('active');
+    });
+
+    publishBtn.addEventListener('click', () => {
+      portfolio = savePortfolio({ published: true });
+      publishedBanner.classList.add('visible');
+      publishedBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Your portfolio is live! 🎉');
+    });
+
+    copyPublishedBtn.addEventListener('click', () => {
+      copyShareLink(copyPublishedBtn, getShareUrl(portfolio));
+    });
+
+    renderPreview();
+  </script>
+</body>
+</html>

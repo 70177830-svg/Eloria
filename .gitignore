@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep secrets out of git!)
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+
+# Vercel local folder
+.vercel
+
+# Stitch design export folders/archives (keep git repo light)
+stitch_eloria_ai_portfolio_builder*

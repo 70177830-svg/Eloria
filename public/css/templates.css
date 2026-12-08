@@ -1,0 +1,463 @@
+/* ============================================================
+   Eloria — Portfolio Templates Stylesheet
+   Styles the 3 student portfolio looks:
+     1. Blossom 🌸       (.tpl-blossom)  — soft & classic
+     2. Lavender Dream 💜 (.tpl-lavender) — modern two-column
+     3. Petal Minimal 🤍  (.tpl-petal)    — clean & simple
+   Used in BOTH Preview (/preview) and Public Portfolio (/p/:slug).
+   ============================================================ */
+
+.portfolio-canvas {
+  width: 100%;
+  color: var(--plum);
+  font-family: var(--font-body);
+}
+
+.pf-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 2.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 10px 26px -8px rgba(232, 93, 154, 0.35);
+  flex-shrink: 0;
+}
+
+.pf-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf-section-title {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--plum);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-skills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.pf-skill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 15px;
+  border-radius: 9999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.pf-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.pf-project-card {
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pf-project-card:hover {
+  transform: translateY(-3px);
+}
+
+.pf-project-title {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+
+.pf-project-desc {
+  font-size: 0.9rem;
+  color: var(--plum-muted);
+  line-height: 1.6;
+}
+
+.pf-project-tools {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--rose-deep);
+}
+
+.pf-project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--lavender-deep);
+  margin-top: auto;
+}
+
+.pf-project-link:hover {
+  text-decoration: underline;
+}
+
+.pf-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-entry-card {
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.pf-entry-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pf-entry-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--plum);
+}
+
+.pf-entry-date {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--rose-deep);
+  background: var(--blush-soft);
+  padding: 3px 12px;
+  border-radius: 9999px;
+}
+
+.pf-entry-org {
+  font-size: 0.9rem;
+  color: var(--plum-muted);
+  margin-top: 3px;
+}
+
+.pf-entry-desc {
+  font-size: 0.88rem;
+  color: var(--plum-muted);
+  margin-top: 8px;
+}
+
+/* ============================================================
+   TEMPLATE 1: BLOSSOM 🌸 (Soft & Classic)
+   ============================================================ */
+.tpl-blossom {
+  background: #FFF8FB;
+  padding: 40px 36px 48px;
+}
+
+.tpl-blossom .pf-hero {
+  background: linear-gradient(135deg, #FFECF4 0%, #EEE8FF 100%);
+  border: 1.5px solid #FFD8EE;
+  border-radius: 24px;
+  padding: 38px 30px;
+  text-align: center;
+  margin-bottom: 34px;
+  position: relative;
+}
+
+.tpl-blossom .pf-avatar {
+  margin: 0 auto 16px;
+  width: 102px;
+  height: 102px;
+}
+
+.tpl-blossom .pf-name {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  margin-bottom: 8px;
+}
+
+.tpl-blossom .pf-tagline {
+  color: var(--rose-deep);
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.tpl-blossom .pf-bio {
+  max-width: 640px;
+  margin: 0 auto 18px;
+  color: var(--plum-muted);
+  font-size: 0.96rem;
+}
+
+.tpl-blossom .pf-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid #FFD8EE;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--plum);
+}
+
+.tpl-blossom .pf-section {
+  margin-bottom: 34px;
+}
+
+.tpl-blossom .pf-skill:nth-child(odd) {
+  background: #FFD6E7;
+  color: #4A2C40;
+}
+
+.tpl-blossom .pf-skill:nth-child(even) {
+  background: #EEE8FF;
+  color: #36236A;
+}
+
+.tpl-blossom .pf-project-card {
+  background: #FFFFFF;
+  border: 1.5px solid #FFD8EE;
+  box-shadow: 0 10px 26px -12px rgba(232, 93, 154, 0.2);
+}
+
+.tpl-blossom .pf-entry-card {
+  background: #FFFFFF;
+  border: 1px solid #FFD8EE;
+}
+
+/* ============================================================
+   TEMPLATE 2: LAVENDER DREAM 💜 (Modern Two-Column)
+   ============================================================ */
+.tpl-lavender {
+  background: #FFFFFF;
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  min-height: 680px;
+}
+
+.tpl-lavender .pf-sidebar {
+  background: linear-gradient(180deg, #EEE8FF 0%, #F9F2FF 100%);
+  border-right: 1.5px solid #DDD2FF;
+  padding: 36px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.tpl-lavender .pf-main {
+  padding: 38px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  background: #FFFDFD;
+}
+
+.tpl-lavender .pf-name {
+  font-family: var(--font-heading);
+  font-size: 1.95rem;
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.tpl-lavender .pf-tagline {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--lavender-deep);
+}
+
+.tpl-lavender .pf-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid #DDD2FF;
+  font-size: 0.8rem;
+  color: var(--plum);
+  word-break: break-all;
+}
+
+.tpl-lavender .pf-sidebar-title {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--lavender-deep);
+  margin-bottom: 12px;
+}
+
+.tpl-lavender .pf-skill {
+  background: #FFFFFF;
+  border: 1px solid #DDD2FF;
+  color: #36236A;
+  font-size: 0.8rem;
+  padding: 5px 12px;
+}
+
+.tpl-lavender .pf-project-card {
+  background: #FAF8FF;
+  border: 1.5px solid #E5DCFF;
+}
+
+.tpl-lavender .pf-entry-card {
+  background: #FFFFFF;
+  border: 1px solid #E5DCFF;
+  border-left: 4px solid #B8A4F4;
+}
+
+.tpl-lavender .pf-entry-date {
+  background: #EEE8FF;
+  color: #65529C;
+}
+
+/* ============================================================
+   TEMPLATE 3: PETAL MINIMAL 🤍 (Clean & Simple)
+   ============================================================ */
+.tpl-petal {
+  background: #FFFFFF;
+  padding: 48px 44px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.tpl-petal .pf-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid #F2DFEA;
+  margin-bottom: 32px;
+}
+
+.tpl-petal .pf-avatar {
+  width: 84px;
+  height: 84px;
+  background: #FFECF4;
+  color: var(--rose-deep);
+  border: 2px solid #FFD6E7;
+  box-shadow: none;
+}
+
+.tpl-petal .pf-name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.95rem, 3.6vw, 2.5rem);
+  margin-bottom: 6px;
+}
+
+.tpl-petal .pf-tagline {
+  color: var(--plum-muted);
+  font-size: 0.96rem;
+  margin-bottom: 8px;
+}
+
+.tpl-petal .pf-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--rose-deep);
+  font-weight: 500;
+}
+
+.tpl-petal .pf-section {
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #F5E8F0;
+}
+
+.tpl-petal .pf-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.tpl-petal .pf-bio {
+  font-size: 0.98rem;
+  color: var(--plum);
+  line-height: 1.75;
+}
+
+.tpl-petal .pf-skill {
+  background: #FFF8FB;
+  border: 1px solid #EBD6E3;
+  color: var(--plum);
+}
+
+.tpl-petal .pf-projects-grid {
+  grid-template-columns: 1fr;
+}
+
+.tpl-petal .pf-project-card {
+  background: #FFFDFD;
+  border: 1px solid #F0DFE9;
+  padding: 20px 22px;
+}
+
+.tpl-petal .pf-entry-card {
+  background: transparent;
+  padding: 6px 0;
+}
+
+.tpl-petal .pf-entry-date {
+  background: #FFF4F9;
+  color: var(--plum-muted);
+}
+
+/* -------------------- Responsive Template Rules -------------------- */
+.preview-browser-shell.mobile-mode .pf-projects-grid,
+.preview-browser-shell.mobile-mode .tpl-lavender {
+  grid-template-columns: 1fr;
+}
+
+.preview-browser-shell.mobile-mode .tpl-blossom,
+.preview-browser-shell.mobile-mode .tpl-petal,
+.preview-browser-shell.mobile-mode .tpl-lavender .pf-main {
+  padding: 24px 18px;
+}
+
+.preview-browser-shell.mobile-mode .tpl-petal .pf-hero {
+  flex-direction: column;
+  text-align: center;
+}
+
+@media (max-width: 780px) {
+  .tpl-lavender {
+    grid-template-columns: 1fr;
+  }
+  .tpl-lavender .pf-sidebar {
+    border-right: none;
+    border-bottom: 1.5px solid #DDD2FF;
+  }
+  .pf-projects-grid {
+    grid-template-columns: 1fr;
+  }
+  .tpl-blossom,
+  .tpl-petal,
+  .tpl-lavender .pf-main {
+    padding: 28px 20px;
+  }
+  .tpl-petal .pf-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+}

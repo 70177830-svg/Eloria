@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Portfolio 📝 — Eloria</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-link" aria-label="Eloria Home">
+        <img src="/images/logo.png" alt="Eloria logo" class="brand-logo-img">
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="/templates" class="nav-link">Templates</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-link">Log In</a>
+        <a href="/create" class="btn btn-primary btn-sm">Create My Portfolio 💖</a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile Navigation">
+      <a href="/">Home</a>
+      <a href="/#how-it-works">How It Works</a>
+      <a href="/templates">Templates</a>
+      <a href="/login">Log In</a>
+      <a href="/create" class="btn btn-primary">Create My Portfolio 💖</a>
+    </nav>
+  </header>
+
+  <main class="section" style="padding-top: 44px;">
+    <div class="container-narrow">
+      <!-- Progress Stepper -->
+      <div class="stepper" aria-label="Portfolio builder steps">
+        <span class="step-pill active">1. Share Your Story 📝</span>
+        <a href="/templates" class="step-pill">2. Pick Template 🎀</a>
+        <a href="/preview" class="step-pill">3. Preview &amp; Publish 🚀</a>
+      </div>
+
+      <!-- Page Header -->
+      <div class="section-header" style="margin-bottom: 34px;">
+        <h1 class="section-title">Let's Build Your Story 📝</h1>
+        <p class="section-subtitle">Fill in what you're proud of - you can always edit it later.</p>
+      </div>
+
+      <form id="portfolio-form">
+        <!-- ==================== 1. ABOUT YOU ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>About You 🌷</h2>
+            <button type="button" class="btn btn-lavender btn-sm" onclick="showToast('AI writing helper is coming in our next step! ✨')">
+              Polish Bio with AI ✨
+            </button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="fullName">Full Name</label>
+              <input id="fullName" class="form-input" type="text" placeholder="Ayesha Khan" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email <span class="form-hint">(optional)</span></label>
+              <input id="email" class="form-input" type="email" placeholder="ayesha.khan@student.edu">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="tagline">Short Headline <span class="form-hint">(e.g. BS Computer Science Student)</span></label>
+            <input id="tagline" class="form-input" type="text" placeholder="BS Computer Science Student & Creative Frontend Builder">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="bio">Short Bio</label>
+            <textarea id="bio" class="form-textarea" placeholder="Tell visitors a little about your studies, interests, and what you love building..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="photoInput">Profile Photo <span class="form-hint">(optional)</span></label>
+            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+              <div id="photo-preview" class="avatar-circle" style="margin: 0; width: 64px; height: 64px; font-size: 1.35rem;">AK</div>
+              <div style="flex: 1; min-width: 200px;">
+                <input id="photoInput" class="form-input" type="file" accept="image/*" style="padding: 9px 12px;">
+                <p class="form-hint" style="margin-top: 5px;">Leave blank to use a cute gradient monogram avatar.</p>
+              </div>
+              <button type="button" id="clear-photo-btn" class="btn btn-ghost btn-sm" style="display: none;">Remove</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. EDUCATION ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>Education 🎓</h2>
+            <button type="button" id="add-education-btn" class="btn btn-secondary btn-sm">+ Add Education</button>
+          </div>
+          <div id="education-list"></div>
+        </section>
+
+        <!-- ==================== 3. SKILLS ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>Skills 💡</h2>
+            <span class="form-hint">Click × to remove or type a new skill below</span>
+          </div>
+
+          <div id="skills-list" class="skills-container"></div>
+
+          <div class="skill-add-row">
+            <input id="new-skill-input" class="form-input" type="text" placeholder="Add a skill (e.g. Canva, SQL, Public Speaking)...">
+            <button type="button" id="add-skill-btn" class="btn btn-lavender btn-sm">Add ✨</button>
+          </div>
+        </section>
+
+        <!-- ==================== 4. PROJECTS ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>Projects 💻</h2>
+            <button type="button" id="add-project-btn" class="btn btn-secondary btn-sm">+ Add Project</button>
+          </div>
+          <div id="projects-list"></div>
+        </section>
+
+        <!-- ==================== 5. EXPERIENCE (OPTIONAL) ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>Experience 🌟 <span class="form-hint">(optional)</span></h2>
+            <button type="button" id="add-experience-btn" class="btn btn-secondary btn-sm">+ Add Experience</button>
+          </div>
+          <div id="experience-list"></div>
+        </section>
+
+        <!-- ==================== FORM ACTIONS ==================== -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
+          <button type="button" id="reset-sample-btn" class="btn btn-ghost btn-sm">Reset Sample Data (Ayesha Khan)</button>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            <button type="submit" class="btn btn-primary btn-lg">Save &amp; Continue 💖</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script>
+    // Load Ayesha Khan's sample data (or previously saved edits)
+    let state = loadPortfolio();
+
+    const fullNameEl = document.getElementById('fullName');
+    const emailEl = document.getElementById('email');
+    const taglineEl = document.getElementById('tagline');
+    const bioEl = document.getElementById('bio');
+    const photoInputEl = document.getElementById('photoInput');
+    const photoPreviewEl = document.getElementById('photo-preview');
+    const clearPhotoBtn = document.getElementById('clear-photo-btn');
+
+    const educationListEl = document.getElementById('education-list');
+    const skillsListEl = document.getElementById('skills-list');
+    const newSkillInput = document.getElementById('new-skill-input');
+    const projectsListEl = document.getElementById('projects-list');
+    const experienceListEl = document.getElementById('experience-list');
+
+    function renderAvatarPreview() {
+      if (state.photo) {
+        photoPreviewEl.innerHTML = `<img src="${escapeHtml(state.photo)}" alt="Profile preview">`;
+        clearPhotoBtn.style.display = 'inline-flex';
+      } else {
+        photoPreviewEl.textContent = getInitials(fullNameEl.value || state.fullName);
+        clearPhotoBtn.style.display = 'none';
+      }
+    }
+
+    function renderEducation() {
+      educationListEl.innerHTML = state.education.map((ed, idx) => `
+        <div class="repeater-item">
+          <div class="repeater-item-header">
+            <span class="repeater-item-title">Education #${idx + 1}</span>
+            ${state.education.length > 1 ? `<button type="button" class="btn-remove" onclick="removeEducation(${idx})">Remove</button>` : ''}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Degree / Program</label>
+              <input class="form-input" type="text" value="${escapeHtml(ed.degree)}" placeholder="BS Computer Science" oninput="state.education[${idx}].degree = this.value">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dates</label>
+              <input class="form-input" type="text" value="${escapeHtml(ed.dates)}" placeholder="2022 – 2026" oninput="state.education[${idx}].dates = this.value">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Institute / University</label>
+            <input class="form-input" type="text" value="${escapeHtml(ed.institute)}" placeholder="University name" oninput="state.education[${idx}].institute = this.value">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSkills() {
+      skillsListEl.innerHTML = state.skills.map((skill, idx) => `
+        <span class="skill-chip-editable">
+          ${escapeHtml(skill)}
+          <button type="button" aria-label="Remove ${escapeHtml(skill)}" onclick="removeSkill(${idx})">×</button>
+        </span>
+      `).join('');
+    }
+
+    function renderProjects() {
+      projectsListEl.innerHTML = state.projects.map((pr, idx) => `
+        <div class="repeater-item">
+          <div class="repeater-item-header">
+            <span class="repeater-item-title">Project #${idx + 1}</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" class="btn-remove" style="color: var(--lavender-deep); border-color: var(--border-lavender);" onclick="showToast('AI wording polish will be connected in our next step! ✨')">✨ Polish</button>
+              ${state.projects.length > 1 ? `<button type="button" class="btn-remove" onclick="removeProject(${idx})">Remove</button>` : ''}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Project Title</label>
+              <input class="form-input" type="text" value="${escapeHtml(pr.title)}" placeholder="BloomStudy — Smart Semester Planner" oninput="state.projects[${idx}].title = this.value">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tools Used</label>
+              <input class="form-input" type="text" value="${escapeHtml(pr.tools)}" placeholder="HTML, CSS, JavaScript, Node.js" oninput="state.projects[${idx}].tools = this.value">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" style="min-height: 80px;" placeholder="What did you build and what makes you proud of it?" oninput="state.projects[${idx}].description = this.value">${escapeHtml(pr.description)}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project Link <span class="form-hint">(optional)</span></label>
+            <input class="form-input" type="url" value="${escapeHtml(pr.link)}" placeholder="https://github.com/your-project" oninput="state.projects[${idx}].link = this.value">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderExperience() {
+      if (!state.experience.length) {
+        experienceListEl.innerHTML = `<p class="form-hint">No experience added yet — totally optional! Click "+ Add Experience" to add an internship, club role, or volunteer work.</p>`;
+        return;
+      }
+      experienceListEl.innerHTML = state.experience.map((ex, idx) => `
+        <div class="repeater-item">
+          <div class="repeater-item-header">
+            <span class="repeater-item-title">Experience #${idx + 1}</span>
+            <button type="button" class="btn-remove" onclick="removeExperience(${idx})">Remove</button>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Role / Position</label>
+              <input class="form-input" type="text" value="${escapeHtml(ex.role)}" placeholder="Frontend Web Intern" oninput="state.experience[${idx}].role = this.value">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dates</label>
+              <input class="form-input" type="text" value="${escapeHtml(ex.dates)}" placeholder="Jun 2025 – Aug 2025" oninput="state.experience[${idx}].dates = this.value">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Organization / Club</label>
+            <input class="form-input" type="text" value="${escapeHtml(ex.organization)}" placeholder="Studio or campus society" oninput="state.experience[${idx}].organization = this.value">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Short Description</label>
+            <textarea class="form-textarea" style="min-height: 75px;" placeholder="What did you contribute or learn?" oninput="state.experience[${idx}].description = this.value">${escapeHtml(ex.description)}</textarea>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Remove helpers
+    window.removeEducation = (idx) => { state.education.splice(idx, 1); renderEducation(); };
+    window.removeSkill = (idx) => { state.skills.splice(idx, 1); renderSkills(); };
+    window.removeProject = (idx) => { state.projects.splice(idx, 1); renderProjects(); };
+    window.removeExperience = (idx) => { state.experience.splice(idx, 1); renderExperience(); };
+
+    // Add buttons
+    document.getElementById('add-education-btn').addEventListener('click', () => {
+      state.education.push({ degree: '', institute: '', dates: '' });
+      renderEducation();
+    });
+
+    document.getElementById('add-project-btn').addEventListener('click', () => {
+      state.projects.push({ title: '', description: '', tools: '', link: '' });
+      renderProjects();
+    });
+
+    document.getElementById('add-experience-btn').addEventListener('click', () => {
+      state.experience.push({ role: '', organization: '', dates: '', description: '' });
+      renderExperience();
+    });
+
+    function addSkill() {
+      const value = newSkillInput.value.trim();
+      if (!value) return;
+      state.skills.push(value);
+      newSkillInput.value = '';
+      renderSkills();
+    }
+
+    document.getElementById('add-skill-btn').addEventListener('click', addSkill);
+    newSkillInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addSkill();
+      }
+    });
+
+    // Optional local photo preview (kept in browser only)
+    photoInputEl.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.photo = reader.result;
+        renderAvatarPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearPhotoBtn.addEventListener('click', () => {
+      state.photo = '';
+      photoInputEl.value = '';
+      renderAvatarPreview();
+    });
+
+    fullNameEl.addEventListener('input', renderAvatarPreview);
+
+    // Populate initial form values
+    function hydrateForm() {
+      fullNameEl.value = state.fullName || '';
+      emailEl.value = state.email || '';
+      taglineEl.value = state.tagline || '';
+      bioEl.value = state.bio || '';
+      renderAvatarPreview();
+      renderEducation();
+      renderSkills();
+      renderProjects();
+      renderExperience();
+    }
+
+    document.getElementById('reset-sample-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadPortfolio();
+      hydrateForm();
+      showToast('Restored Ayesha Khan sample portfolio 🌸');
+    });
+
+    // Save & Continue -> Choose Template page
+    document.getElementById('portfolio-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.fullName = fullNameEl.value.trim() || 'Ayesha Khan';
+      state.email = emailEl.value.trim();
+      state.tagline = taglineEl.value.trim();
+      state.bio = bioEl.value.trim();
+      savePortfolio(state);
+      window.location.href = '/templates';
+    });
+
+    hydrateForm();
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayesha Khan — Student Portfolio 🌸 | Eloria</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/templates.css">
+  <style>
+    /* Public portfolio presentation shell */
+    .public-page-shell {
+      padding: 36px 20px 56px;
+      flex: 1;
+    }
+
+    .public-portfolio-card {
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-pink);
+      box-shadow: 0 22px 52px -18px rgba(232, 93, 154, 0.22);
+      background: #FFFFFF;
+    }
+
+    .public-mini-bar {
+      max-width: 980px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-pink);
+      box-shadow: 0 8px 24px -10px rgba(232, 93, 154, 0.16);
+      font-size: 0.84rem;
+    }
+
+    .public-tpl-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .public-tpl-btn {
+      border: 1px solid var(--border-pink);
+      background: var(--cream-white);
+      color: var(--plum-muted);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .public-tpl-btn.active,
+    .public-tpl-btn:hover {
+      background: var(--blush-soft);
+      border-color: var(--rose-pink);
+      color: var(--rose-deep);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PUBLIC PORTFOLIO CONTENT ==================== -->
+  <main class="public-page-shell">
+    <!-- Subtle top bar so visitors see Eloria branding & you can test all 3 templates -->
+    <div class="public-mini-bar">
+      <a href="/" class="brand-link" aria-label="Built with Eloria">
+        <img src="/images/logo.png" alt="Eloria logo" style="height: 28px; width: auto;">
+      </a>
+
+      <div class="public-tpl-links" role="group" aria-label="Try templates">
+        <span style="color: var(--plum-muted); font-size: 0.78rem; margin-right: 4px;">Style:</span>
+        <button type="button" class="public-tpl-btn" data-tpl="blossom">Blossom 🌸</button>
+        <button type="button" class="public-tpl-btn" data-tpl="lavender">Lavender 💜</button>
+        <button type="button" class="public-tpl-btn" data-tpl="petal">Petal 🤍</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button id="public-copy-btn" type="button" class="btn btn-secondary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">Copy Link 🔗</button>
+        <a href="/dashboard" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.8rem;">My Dashboard 🌸</a>
+      </div>
+    </div>
+
+    <!-- Rendered Student Portfolio -->
+    <div id="public-portfolio-mount" class="public-portfolio-card"></div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script>
+    const mount = document.getElementById('public-portfolio-mount');
+    const copyBtn = document.getElementById('public-copy-btn');
+    const tplBtns = document.querySelectorAll('.public-tpl-btn');
+
+    const portfolio = loadPortfolio();
+    const params = new URLSearchParams(window.location.search);
+    const queryTpl = params.get('template');
+    let activeTemplate = (queryTpl && TEMPLATE_INFO[queryTpl]) ? queryTpl : (portfolio.template || 'blossom');
+
+    function renderPublic() {
+      document.title = `${portfolio.fullName || 'Ayesha Khan'} — Portfolio 🌸 | Eloria`;
+      mount.innerHTML = renderPortfolioHTML(portfolio, activeTemplate);
+      tplBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tpl === activeTemplate);
+      });
+    }
+
+    tplBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTemplate = btn.dataset.tpl;
+        renderPublic();
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      copyShareLink(copyBtn, window.location.href);
+    });
+
+    renderPublic();
+  </script>
+</body>
+</html>

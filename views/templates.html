@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Your Signature Style 🎀 — Eloria</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand-link" aria-label="Eloria Home">
+        <img src="/images/logo.png" alt="Eloria logo" class="brand-logo-img">
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="/templates" class="nav-link active">Templates</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-link">Log In</a>
+        <a href="/create" class="btn btn-primary btn-sm">Create My Portfolio 💖</a>
+      </div>
+
+      <button id="mobile-menu-toggle" class="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile Navigation">
+      <a href="/">Home</a>
+      <a href="/#how-it-works">How It Works</a>
+      <a href="/templates">Templates</a>
+      <a href="/login">Log In</a>
+      <a href="/create" class="btn btn-primary">Create My Portfolio 💖</a>
+    </nav>
+  </header>
+
+  <main class="section" style="padding-top: 44px;">
+    <div class="container">
+      <!-- Progress Stepper -->
+      <div class="stepper" aria-label="Portfolio builder steps">
+        <a href="/create" class="step-pill done">✓ 1. Share Your Story 📝</a>
+        <span class="step-pill active">2. Pick Template 🎀</span>
+        <a href="/preview" class="step-pill">3. Preview &amp; Publish 🚀</a>
+      </div>
+
+      <!-- Page Header -->
+      <div class="section-header">
+        <h1 class="section-title">Choose Your Signature Style 🎀</h1>
+        <p class="section-subtitle">Pick the look that feels most like you. You can switch anytime.</p>
+      </div>
+
+      <!-- 3 Template Cards -->
+      <div class="grid-3">
+        <!-- 1. Blossom -->
+        <article class="template-card" data-template="blossom">
+          <div class="template-thumb thumb-blossom" style="height: 215px;">
+            <span class="deco-dot" style="top: 8px; right: 10px; font-size: 0.95rem;">🌸</span>
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--gradient-brand); margin: 8px auto 10px;"></div>
+            <div class="thumb-bar thumb-bar-plum" style="width: 52%; margin: 0 auto 7px;"></div>
+            <div class="thumb-bar" style="width: 74%; margin: 0 auto 18px;"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background: #fff; border: 1px solid #FFD8EE; border-radius: 12px; padding: 12px;">
+                <div class="thumb-bar thumb-bar-rose" style="width: 65%; margin-bottom: 7px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 92%; margin-bottom: 5px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 70%;"></div>
+              </div>
+              <div style="background: #fff; border: 1px solid #FFD8EE; border-radius: 12px; padding: 12px;">
+                <div class="thumb-bar thumb-bar-lavender" style="width: 65%; margin-bottom: 7px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 88%; margin-bottom: 5px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 66%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+              <h2 style="font-size: 1.45rem;">Blossom 🌸</h2>
+              <span class="chip template-selected-badge" style="display: none; background: var(--rose-pink); color: #fff; border: none;">Selected 💖</span>
+            </div>
+            <p style="font-size: 0.85rem; font-weight: 600; color: var(--rose-deep); margin-bottom: 6px;">Soft and classic</p>
+            <p style="font-size: 0.9rem; color: var(--plum-muted);">
+              Warm blush hero banner, alternating pink &amp; lavender skill pills, and airy project cards.
+            </p>
+          </div>
+
+          <div class="template-card-footer">
+            <a href="/p/ayesha-khan?template=blossom" class="btn btn-secondary btn-sm">Live Sample 👀</a>
+            <button type="button" class="btn btn-primary btn-sm select-template-btn" data-select="blossom">Select Blossom</button>
+          </div>
+        </article>
+
+        <!-- 2. Lavender Dream -->
+        <article class="template-card" data-template="lavender">
+          <div class="template-thumb thumb-lavender" style="height: 215px;">
+            <div style="background: #EEE8FF; border-radius: 12px; padding: 14px 10px; display: flex; flex-direction: column; gap: 9px;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--dreamy-lavender);"></div>
+              <div class="thumb-bar thumb-bar-plum" style="width: 86%;"></div>
+              <div class="thumb-bar thumb-bar-lavender" style="width: 68%;"></div>
+              <div style="margin-top: auto; display: flex; gap: 5px; flex-wrap: wrap;">
+                <span style="width: 28px; height: 9px; border-radius: 99px; background: #fff;"></span>
+                <span style="width: 34px; height: 9px; border-radius: 99px; background: #fff;"></span>
+                <span style="width: 24px; height: 9px; border-radius: 99px; background: #fff;"></span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 8px 4px;">
+              <div class="thumb-bar thumb-bar-plum" style="width: 58%;"></div>
+              <div class="thumb-bar thumb-bar-soft" style="width: 96%;"></div>
+              <div style="background: #FAF8FF; border: 1px solid #E5DCFF; border-radius: 10px; padding: 11px;">
+                <div class="thumb-bar thumb-bar-lavender" style="width: 62%; margin-bottom: 6px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 90%;"></div>
+              </div>
+              <div style="background: #FAF8FF; border: 1px solid #E5DCFF; border-radius: 10px; padding: 11px;">
+                <div class="thumb-bar thumb-bar-rose" style="width: 52%; margin-bottom: 6px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 82%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+              <h2 style="font-size: 1.45rem;">Lavender Dream 💜</h2>
+              <span class="chip template-selected-badge" style="display: none; background: var(--rose-pink); color: #fff; border: none;">Selected 💖</span>
+            </div>
+            <p style="font-size: 0.85rem; font-weight: 600; color: var(--lavender-deep); margin-bottom: 6px;">Modern two-column</p>
+            <p style="font-size: 0.9rem; color: var(--plum-muted);">
+              A soft lavender sidebar for your profile, skills and education beside a clean project showcase.
+            </p>
+          </div>
+
+          <div class="template-card-footer">
+            <a href="/p/ayesha-khan?template=lavender" class="btn btn-secondary btn-sm">Live Sample 👀</a>
+            <button type="button" class="btn btn-primary btn-sm select-template-btn" data-select="lavender">Select Lavender</button>
+          </div>
+        </article>
+
+        <!-- 3. Petal Minimal -->
+        <article class="template-card" data-template="petal">
+          <div class="template-thumb thumb-petal" style="height: 215px;">
+            <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #F2DFEA; margin-bottom: 14px;">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: #FFECF4; border: 1.5px solid #FFD6E7;"></div>
+              <div style="flex: 1;">
+                <div class="thumb-bar thumb-bar-plum" style="width: 52%; margin-bottom: 7px;"></div>
+                <div class="thumb-bar thumb-bar-soft" style="width: 75%;"></div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="thumb-bar thumb-bar-soft" style="width: 96%;"></div>
+              <div class="thumb-bar thumb-bar-soft" style="width: 84%;"></div>
+              <div style="border-top: 1px solid #F5E8F0; padding-top: 12px; margin-top: 4px; display: flex; flex-direction: column; gap: 8px;">
+                <div class="thumb-bar thumb-bar-plum" style="width: 36%;"></div>
+                <div style="display: flex; gap: 6px;">
+                  <span style="width: 48px; height: 16px; border-radius: 99px; background: #FFF8FB; border: 1px solid #EBD6E3;"></span>
+                  <span style="width: 56px; height: 16px; border-radius: 99px; background: #FFF8FB; border: 1px solid #EBD6E3;"></span>
+                  <span style="width: 44px; height: 16px; border-radius: 99px; background: #FFF8FB; border: 1px solid #EBD6E3;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+              <h2 style="font-size: 1.45rem;">Petal Minimal 🤍</h2>
+              <span class="chip template-selected-badge" style="display: none; background: var(--rose-pink); color: #fff; border: none;">Selected 💖</span>
+            </div>
+            <p style="font-size: 0.85rem; font-weight: 600; color: var(--plum-muted); margin-bottom: 6px;">Clean and simple</p>
+            <p style="font-size: 0.9rem; color: var(--plum-muted);">
+              Delicate editorial layout with plenty of calm white space so your achievements shine effortlessly.
+            </p>
+          </div>
+
+          <div class="template-card-footer">
+            <a href="/p/ayesha-khan?template=petal" class="btn btn-secondary btn-sm">Live Sample 👀</a>
+            <button type="button" class="btn btn-primary btn-sm select-template-btn" data-select="petal">Select Minimal</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Continue Bar -->
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding: 22px 26px; background: var(--pure-white); border: 1.5px solid var(--border-pink); border-radius: 22px; box-shadow: var(--shadow-card);">
+        <div>
+          <p style="font-size: 0.84rem; color: var(--plum-muted);">Currently selected template:</p>
+          <strong id="selected-template-label" style="font-family: var(--font-heading); font-size: 1.25rem;">Blossom 🌸</strong>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a href="/create" class="btn btn-secondary">← Edit Details</a>
+          <a href="/preview" class="btn btn-primary btn-lg">Preview My Portfolio 👀</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">Eloria - Where student stories bloom 🌸 · Made with 💖 for dreamers, doers and future leaders · © 2026</p>
+    </div>
+  </footer>
+
+  <script src="/js/data.js"></script>
+  <script>
+    const cards = document.querySelectorAll('.template-card');
+    const selectedLabel = document.getElementById('selected-template-label');
+
+    function highlightSelected(templateId) {
+      cards.forEach(card => {
+        const isMatch = card.dataset.template === templateId;
+        card.classList.toggle('selected', isMatch);
+        const badge = card.querySelector('.template-selected-badge');
+        const btn = card.querySelector('.select-template-btn');
+        if (badge) badge.style.display = isMatch ? 'inline-flex' : 'none';
+        if (btn) btn.textContent = isMatch ? 'Selected 💖' : 'Select Style 🎀';
+      });
+      const info = TEMPLATE_INFO[templateId] || TEMPLATE_INFO.blossom;
+      selectedLabel.textContent = info.name;
+    }
+
+    document.querySelectorAll('.select-template-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.select;
+        savePortfolio({ template: chosen });
+        highlightSelected(chosen);
+        showToast(`Switched to ${TEMPLATE_INFO[chosen].name}!`);
+      });
+    });
+
+    // Initialize from saved portfolio
+    const current = loadPortfolio();
+    highlightSelected(current.template || 'blossom');
+  </script>
+</body>
+</html>
