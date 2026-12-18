@@ -57,6 +57,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Helper to send an HTML page from the /views folder
 function sendPage(res, filename) {
+  res.setHeader('Cache-Control', 'no-cache');
   return res.sendFile(path.join(__dirname, 'views', filename));
 }
 
