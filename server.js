@@ -16,6 +16,10 @@ const {
   upsertPortfolio,
   updatePortfolioTemplate,
   updatePortfolioPublished,
+  isAdminEmail,
+  getAdminDashboardData,
+  adminSetPortfolioPublished,
+  adminDeletePortfolio,
   slugify
 } = require('./lib/db');
 
@@ -74,6 +78,47 @@ async function requirePageAuth(req, res, next) {
   } catch (_) {
     const nextPath = encodeURIComponent(req.originalUrl || '/dashboard');
     return res.redirect(`/login?next=${nextPath}&reason=auth`);
+  }
+}
+
+// Helper for admin API routes: always check admins table in Neon DB
+async function requireAdminApi(req, res, next) {
+  try {
+    const user = await getSession(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Please log in to access the admin panel 🌸' });
+    }
+    const admin = await isAdminEmail(user.email);
+    if (!admin) {
+      return res.status(403).json({ error: 'Access denied: this area is for Eloria admins only 🛡️' });
+    }
+    req.authUser = { ...user, isAdmin: true };
+    return next();
+  } catch (err) {
+    console.error('Admin auth check error:', err.message);
+    return res.status(500).json({ error: 'Server problem while verifying admin access 🌸' });
+  }
+}
+
+// Helper for /admin page: redirect guests to /login, show friendly 403 to non-admins
+async function requireAdminPage(req, res, next) {
+  try {
+    const user = await getSession(req);
+    if (!user) {
+      const nextPath = encodeURIComponent(req.originalUrl || '/admin');
+      return res.redirect(`/login?next=${nextPath}&reason=auth`);
+    }
+    const admin = await isAdminEmail(user.email);
+    if (!admin) {
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.status(403).sendFile(path.join(__dirname, 'views', '403.html'));
+    }
+    req.authUser = { ...user, isAdmin: true };
+    return next();
+  } catch (err) {
+    console.error('Admin page auth check error:', err.message);
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.status(500).sendFile(path.join(__dirname, 'views', '403.html'));
   }
 }
 
@@ -171,7 +216,15 @@ app.get('/api/auth/me', async (req, res) => {
     if (!user) {
       return res.json({ authenticated: false, user: null });
     }
-    return res.json({ authenticated: true, user });
+    const isAdmin = await isAdminEmail(user.email).catch(() => false);
+    return res.json({
+      authenticated: true,
+      user: {
+        id: user.id,
+        name: user.name,
+        isAdmin
+      }
+    });
   } catch (_) {
     return res.json({ authenticated: false, user: null });
   }
@@ -195,18 +248,19 @@ app.post('/api/auth/signup', async (req, res) => {
 
     const { user, sessionCookie } = await signUpWithEmail({ name, email, password });
     if (!sessionCookie || !user) {
-      return res.status(500).json({ error: 'Oops, your account was created — please try logging in 🌸' });
+      return res.status(500).json({ error: 'Your account was created, but we had trouble starting your session. Please try logging in 🌸' });
     }
 
+    const isAdmin = await isAdminEmail(user.email).catch(() => false);
     setSessionCookie(req, res, sessionCookie);
     return res.status(201).json({
       message: 'Welcome to Eloria! Account created 💖',
-      user
+      user: { id: user.id, name: user.name, isAdmin }
     });
   } catch (err) {
     const status = err.status || 500;
     return res.status(status).json({
-      error: err.status ? err.message : 'Oops, something went wrong while signing up. Please try again 🌸'
+      error: err.status ? err.message : 'Server problem: something went wrong while signing up. Please try again 🌸'
     });
   }
 });
@@ -222,18 +276,19 @@ app.post('/api/auth/login', async (req, res) => {
 
     const { user, sessionCookie } = await signInWithEmail({ email, password });
     if (!sessionCookie || !user) {
-      return res.status(401).json({ error: 'Oops, that email or password doesn\'t look right. Please try again 🌸' });
+      return res.status(500).json({ error: 'Server problem: login succeeded but session could not be created. Please try again 🌸' });
     }
 
+    const isAdmin = await isAdminEmail(user.email).catch(() => false);
     setSessionCookie(req, res, sessionCookie);
     return res.json({
       message: 'Welcome back! 🌸',
-      user
+      user: { id: user.id, name: user.name, isAdmin }
     });
   } catch (err) {
     const status = err.status || 500;
     return res.status(status).json({
-      error: err.status ? err.message : 'Oops, we couldn\'t log you in right now. Please try again 🌸'
+      error: err.status ? err.message : 'Server problem: we couldn\'t log you in right now. Please try again 🌸'
     });
   }
 });
@@ -436,6 +491,52 @@ app.get('/api/public/portfolio/:slug', async (req, res) => {
   }
 });
 
+// -------------------- ADMIN API ROUTES (Protected by admins table) --------------------
+
+app.get('/api/admin/overview', requireAdminApi, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const data = await getAdminDashboardData();
+    return res.json(data);
+  } catch (err) {
+    console.error('Admin overview error:', err.message);
+    return res.status(500).json({ error: 'Server problem while loading admin overview 🌸' });
+  }
+});
+
+app.patch('/api/admin/portfolios/:id/publish', requireAdminApi, async (req, res) => {
+  try {
+    const published = Boolean(req.body?.published);
+    const updated = await adminSetPortfolioPublished(req.params.id, published);
+    if (!updated) {
+      return res.status(404).json({ error: 'Portfolio not found 🌸' });
+    }
+    return res.json({
+      message: published ? 'Portfolio published! 🎉' : 'Portfolio moved to draft 🌸',
+      portfolio: updated
+    });
+  } catch (err) {
+    console.error('Admin publish error:', err.message);
+    return res.status(500).json({ error: 'Server problem while updating portfolio status 🌸' });
+  }
+});
+
+app.delete('/api/admin/portfolios/:id', requireAdminApi, async (req, res) => {
+  try {
+    const deleted = await adminDeletePortfolio(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Portfolio not found 🌸' });
+    }
+    return res.json({
+      message: `Deleted "${deleted.full_name}" portfolio 🌸`,
+      deletedId: deleted.id
+    });
+  } catch (err) {
+    console.error('Admin delete error:', err.message);
+    return res.status(500).json({ error: 'Server problem while deleting portfolio 🌸' });
+  }
+});
+
 // -------------------- PAGE ROUTES --------------------
 // 1. Home page
 app.get('/', (req, res) => sendPage(res, 'index.html'));
@@ -456,6 +557,9 @@ app.get('/preview', requirePageAuth, (req, res) => sendPage(res, 'preview.html')
 // 6. My Portfolio page / Dashboard (requires login)
 app.get('/dashboard', requirePageAuth, (req, res) => sendPage(res, 'dashboard.html'));
 app.get('/my-portfolio', requirePageAuth, (req, res) => sendPage(res, 'dashboard.html'));
+
+// 6b. Admin Panel (requires login + email in admins table)
+app.get('/admin', requireAdminPage, (req, res) => sendPage(res, 'admin.html'));
 
 // 7. Public Portfolio page (shareable link)
 app.get('/portfolio', (req, res) => res.redirect('/p/eman-khalid'));

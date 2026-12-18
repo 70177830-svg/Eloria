@@ -453,9 +453,14 @@ async function syncNavbarAuth() {
   if (!user) return;
 
   const isDash = window.location.pathname === '/dashboard' || window.location.pathname === '/my-portfolio';
+  const isAdminPage = window.location.pathname === '/admin';
+  const adminNavLink = user.isAdmin
+    ? `<a href="/admin" class="nav-link ${isAdminPage ? 'active' : ''}">Admin Panel 🛡️</a>`
+    : '';
 
   if (navActions) {
     navActions.innerHTML = `
+      ${adminNavLink}
       <a href="/dashboard" class="nav-link ${isDash ? 'active' : ''}">My Portfolio 🌸</a>
       <button type="button" class="btn btn-secondary btn-sm nav-logout-btn">Log Out</button>
     `;
@@ -467,6 +472,13 @@ async function syncNavbarAuth() {
     if (loginLink) {
       loginLink.href = '/dashboard';
       loginLink.textContent = 'My Portfolio 🌸';
+    }
+    if (user.isAdmin && !mobileMenu.querySelector('a[href="/admin"]')) {
+      const adminLink = document.createElement('a');
+      adminLink.href = '/admin';
+      adminLink.textContent = 'Admin Panel 🛡️';
+      if (isAdminPage) adminLink.classList.add('active');
+      mobileMenu.insertBefore(adminLink, mobileMenu.querySelector('.mobile-logout-btn') || null);
     }
     const createLink = mobileMenu.querySelector('a[href="/create"]');
     if (createLink) {

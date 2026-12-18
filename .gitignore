@@ -1,10 +1,11 @@
 # Dependencies
 node_modules/
 
-# Environment variables (keep secrets out of git!)
+# Environment variables & local credentials (keep secrets out of git!)
 .env
 .env.local
 .env.*.local
+CREDENTIALS.txt
 
 # OS & editor files
 .DS_Store
