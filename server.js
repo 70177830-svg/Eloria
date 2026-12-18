@@ -30,6 +30,7 @@ const {
 } = require('./lib/auth');
 
 const { polishStudentText, FRIENDLY_AI_NAP_MESSAGE } = require('./lib/ai');
+const { fetchPublications, fetchGithubRepos } = require('./lib/importers');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -75,16 +76,33 @@ async function requirePageAuth(req, res, next) {
   }
 }
 
-// Sample portfolio data (Ayesha Khan) — used for the public demo link
+// Sample portfolio data (Eman Khalid) — used for the public demo link
 const samplePortfolio = {
-  slug: 'ayesha-khan',
+  slug: 'eman-khalid',
   template: 'blossom',
   published: true,
-  fullName: 'Ayesha Khan',
+  fullName: 'Eman Khalid',
   tagline: 'BS Computer Science Student & Creative Frontend Builder',
   bio: 'Final-year Computer Science student passionate about building warm, accessible web apps and human-centered interfaces. Always learning, creating, and turning campus ideas into real digital products.',
-  email: 'ayesha.khan@student.edu',
+  email: 'eman.khalid@student.edu',
   photo: '',
+  links: [
+    { platform: 'github', label: 'GitHub', url: 'https://github.com/eman-khalid' },
+    { platform: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/in/eman-khalid' },
+    { platform: 'scholar', label: 'Google Scholar', url: 'https://scholar.google.com' },
+    { platform: 'orcid', label: 'ORCID', url: 'https://orcid.org/0000-0002-1825-0097' }
+  ],
+  publications: [
+    {
+      title: 'Accessible Campus Web Interfaces: A Student-Centered Usability Study',
+      authors: 'Eman Khalid, Dr. Sara Ahmed',
+      year: '2025',
+      journal: 'Journal of Student Computing & HCI',
+      doi: '',
+      url: 'https://orcid.org/0000-0002-1825-0097',
+      source: 'manual'
+    }
+  ],
   education: [
     {
       degree: 'BS Computer Science',
@@ -112,13 +130,13 @@ const samplePortfolio = {
       title: 'BloomStudy — Smart Semester Planner',
       description: 'Designed and built a calm study tracker that helps university students organize assignments, exam countdowns, and Pomodoro focus sessions in one cozy dashboard.',
       tools: 'HTML, CSS, JavaScript, Node.js',
-      link: 'https://github.com/ayesha-khan/bloomstudy'
+      link: 'https://github.com/eman-khalid/bloomstudy'
     },
     {
       title: 'CampusReads — Book Exchange App',
       description: 'Created a peer-to-peer textbook sharing web app for students to swap course notes and gently used textbooks across departments with instant search.',
       tools: 'Express, JavaScript, Figma, CSS Grid',
-      link: 'https://github.com/ayesha-khan/campusreads'
+      link: 'https://github.com/eman-khalid/campusreads'
     },
     {
       title: 'AuraWeather — Pastel Forecast Widget',
@@ -229,7 +247,8 @@ app.post('/api/auth/logout', async (req, res) => {
 
 app.post('/api/ai/polish', requireAuth, async (req, res) => {
   try {
-    const kind = req.body?.kind === 'project' ? 'project' : 'bio';
+    const rawKind = req.body?.kind;
+    const kind = rawKind === 'project' ? 'project' : (rawKind === 'publication' ? 'publication' : 'bio');
     const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
     const projectTitle = typeof req.body?.projectTitle === 'string'
       ? req.body.projectTitle.trim().slice(0, 200)
@@ -249,6 +268,35 @@ app.post('/api/ai/polish', requireAuth, async (req, res) => {
     const status = err.status || 503;
     return res.status(status).json({
       error: err.status === 400 ? err.message : FRIENDLY_AI_NAP_MESSAGE
+    });
+  }
+});
+
+// -------------------- IMPORT ROUTES (ORCID / Crossref / GitHub) --------------------
+
+app.post('/api/import/publications', requireAuth, async (req, res) => {
+  try {
+    const orcid = typeof req.body?.orcid === 'string' ? req.body.orcid.trim() : '';
+    const dois = typeof req.body?.dois === 'string' ? req.body.dois.trim() : '';
+    const publications = await fetchPublications({ orcid, dois });
+    return res.json({ publications });
+  } catch (err) {
+    const status = err.status || 502;
+    return res.status(status).json({
+      error: err.status ? err.message : 'We couldn\'t fetch publications right now — you can still add them manually below 🌸'
+    });
+  }
+});
+
+app.post('/api/import/github', requireAuth, async (req, res) => {
+  try {
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
+    const result = await fetchGithubRepos(username);
+    return res.json(result);
+  } catch (err) {
+    const status = err.status || 502;
+    return res.status(status).json({
+      error: err.status ? err.message : 'We couldn\'t reach GitHub right now — you can still add your projects manually below 🌸'
     });
   }
 });
@@ -371,8 +419,8 @@ app.get('/api/public/portfolio/:slug', async (req, res) => {
       });
     }
 
-    // Keep the built-in Ayesha Khan sample portfolio working as a live demo
-    if (requestedSlug === 'ayesha-khan') {
+    // Keep the built-in Eman Khalid sample portfolio working as a live demo
+    if (requestedSlug === 'eman-khalid') {
       return res.json({
         portfolio: samplePortfolio,
         isSample: true,
@@ -409,7 +457,7 @@ app.get('/dashboard', requirePageAuth, (req, res) => sendPage(res, 'dashboard.ht
 app.get('/my-portfolio', requirePageAuth, (req, res) => sendPage(res, 'dashboard.html'));
 
 // 7. Public Portfolio page (shareable link)
-app.get('/portfolio', (req, res) => res.redirect('/p/ayesha-khan'));
+app.get('/portfolio', (req, res) => res.redirect('/p/eman-khalid'));
 app.get('/p/:slug', (req, res) => sendPage(res, 'portfolio.html'));
 
 // 8. Cute 404 page (catches any route that doesn't exist)

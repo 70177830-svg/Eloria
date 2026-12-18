@@ -79,7 +79,7 @@
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="fullName">Full Name</label>
-              <input id="fullName" class="form-input" type="text" placeholder="Ayesha Khan" required>
+              <input id="fullName" class="form-input" type="text" placeholder="Eman Khalid" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="email">Public Contact Email <span class="form-hint">(optional)</span></label>
@@ -91,7 +91,7 @@
             <label class="form-label" for="slug">Portfolio Link Name <span class="form-hint">(optional — auto-created from your name)</span></label>
             <div class="slug-input-wrap">
               <span class="slug-prefix">/p/</span>
-              <input id="slug" class="form-input" type="text" placeholder="ayesha-khan" maxlength="60">
+              <input id="slug" class="form-input" type="text" placeholder="eman-khalid" maxlength="60">
             </div>
             <p class="form-hint" style="margin-top: 5px;">Letters, numbers, and hyphens only — this becomes your shareable portfolio link 🔗</p>
           </div>
@@ -124,6 +124,58 @@
           </div>
         </section>
 
+        <!-- ==================== 1B. PROFILE LINKS ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>Profile Links 🔗</h2>
+            <span class="form-hint">Google Scholar, ORCID, LinkedIn, GitHub, YouTube, website &amp; more</span>
+          </div>
+
+          <div class="mode-toggle-tabs" role="tablist" aria-label="Profile links mode">
+            <button type="button" class="mode-tab-btn active" data-section="links" data-mode="link">🔗 Add a link</button>
+            <button type="button" class="mode-tab-btn" data-section="links" data-mode="manual">✏️ Write it myself</button>
+          </div>
+
+          <div class="friendly-pink-note">
+            💡 <strong>Friendly note:</strong> Google Scholar, Instagram, Facebook, and LinkedIn block automatic data fetching, so Eloria saves them as neat link cards with their platform icon and never scrapes them.
+          </div>
+
+          <div id="links-mode-link" class="import-panel">
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" for="quick-link-url">Paste Profile URL</label>
+                <input id="quick-link-url" class="form-input" type="url" placeholder="https://github.com/eman-khalid">
+              </div>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" for="quick-link-platform">Platform <span class="form-hint">(auto-detected)</span></label>
+                <select id="quick-link-platform" class="form-input">
+                  <option value="auto">Auto-detect from URL ✨</option>
+                  <option value="scholar">Google Scholar</option>
+                  <option value="orcid">ORCID</option>
+                  <option value="linkedin">LinkedIn</option>
+                  <option value="github">GitHub</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="website">Personal Website</option>
+                  <option value="other">Other (Custom Label)</option>
+                </select>
+              </div>
+            </div>
+            <div id="quick-link-custom-wrap" class="form-group" style="display: none; margin-bottom: 10px;">
+              <label class="form-label" for="quick-link-label">Custom Label</label>
+              <input id="quick-link-label" class="form-input" type="text" placeholder="e.g. Behance, ResearchGate, Blog" maxlength="80">
+            </div>
+            <button type="button" id="add-quick-link-btn" class="btn btn-lavender btn-sm">+ Add Link Card 🔗</button>
+          </div>
+
+          <div id="links-mode-manual" style="display: none; margin-bottom: 14px;">
+            <button type="button" id="add-manual-link-btn" class="btn btn-secondary btn-sm">+ Add Custom Link ✏️</button>
+          </div>
+
+          <div id="links-list"></div>
+        </section>
+
         <!-- ==================== 2. EDUCATION ==================== -->
         <section class="form-section-card">
           <div class="form-section-head">
@@ -154,7 +206,61 @@
             <h2>Projects 💻</h2>
             <button type="button" id="add-project-btn" class="btn btn-secondary btn-sm">+ Add Project</button>
           </div>
+
+          <div class="mode-toggle-tabs" role="tablist" aria-label="Projects input mode">
+            <button type="button" class="mode-tab-btn" data-section="projects" data-mode="link">🔗 Add a link (GitHub)</button>
+            <button type="button" class="mode-tab-btn active" data-section="projects" data-mode="manual">✏️ Write it myself</button>
+          </div>
+
+          <div id="projects-mode-link" class="import-panel" style="display: none;">
+            <label class="form-label" for="github-username-input">Paste your GitHub username</label>
+            <div class="import-fetch-row">
+              <input id="github-username-input" class="form-input" type="text" placeholder="eman-khalid (or https://github.com/eman-khalid)">
+              <button type="button" id="fetch-github-btn" class="btn btn-lavender btn-sm">Fetch Public Repos 💻</button>
+            </div>
+            <div id="github-import-alert" class="friendly-pink-note" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+            <div id="github-import-results" class="import-results-list" style="display: none;"></div>
+            <div id="github-import-actions" style="display: none; margin-top: 12px; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button type="button" id="apply-github-btn" class="btn btn-primary btn-sm">Add Selected Repos ✨</button>
+              <span class="form-hint">You can polish imported descriptions with ✨ AI below!</span>
+            </div>
+          </div>
+
           <div id="projects-list"></div>
+        </section>
+
+        <!-- ==================== 4B. PUBLICATIONS ==================== -->
+        <section class="form-section-card">
+          <div class="form-section-head">
+            <h2>Publications 📚 <span class="form-hint">(optional)</span></h2>
+            <button type="button" id="add-publication-btn" class="btn btn-secondary btn-sm">+ Add Paper</button>
+          </div>
+
+          <div class="mode-toggle-tabs" role="tablist" aria-label="Publications input mode">
+            <button type="button" class="mode-tab-btn active" data-section="publications" data-mode="link">🔗 Add a link (ORCID / DOI)</button>
+            <button type="button" class="mode-tab-btn" data-section="publications" data-mode="manual">✏️ Write it myself</button>
+          </div>
+
+          <div id="publications-mode-link" class="import-panel">
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" for="orcid-input">ORCID iD <span class="form-hint">(optional)</span></label>
+                <input id="orcid-input" class="form-input" type="text" placeholder="0000-0002-1825-0097">
+              </div>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" for="doi-input">DOIs <span class="form-hint">(optional, comma or space separated)</span></label>
+                <input id="doi-input" class="form-input" type="text" placeholder="10.1145/3368089.3409741">
+              </div>
+            </div>
+            <button type="button" id="fetch-pubs-btn" class="btn btn-lavender btn-sm">Fetch Papers 📚</button>
+            <div id="pubs-import-alert" class="friendly-pink-note" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+            <div id="pubs-import-results" class="import-results-list" style="display: none;"></div>
+            <div id="pubs-import-actions" style="display: none; margin-top: 12px; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button type="button" id="apply-pubs-btn" class="btn btn-primary btn-sm">Add Selected Papers ✨</button>
+            </div>
+          </div>
+
+          <div id="publications-list"></div>
         </section>
 
         <!-- ==================== 5. EXPERIENCE (OPTIONAL) ==================== -->
@@ -227,6 +333,8 @@
     const newSkillInput = document.getElementById('new-skill-input');
     const projectsListEl = document.getElementById('projects-list');
     const experienceListEl = document.getElementById('experience-list');
+    const linksListEl = document.getElementById('links-list');
+    const publicationsListEl = document.getElementById('publications-list');
 
     function renderAvatarPreview() {
       if (state.photo) {
@@ -348,6 +456,103 @@
         </div>
       `).join('');
     }
+
+    function renderLinks() {
+      if (!state.links) state.links = [];
+      if (!state.links.length) {
+        linksListEl.innerHTML = `<p class="form-hint">No profile links added yet — paste a link above or switch to "Write it myself" ✏️</p>`;
+        return;
+      }
+      linksListEl.innerHTML = state.links.map((lk, idx) => {
+        const platform = lk.platform && LINK_PLATFORMS[lk.platform] ? lk.platform : detectPlatformFromUrl(lk.url);
+        const displayLabel = lk.label || LINK_PLATFORMS[platform]?.label || 'Link';
+        return `
+          <div class="repeater-item">
+            <div class="repeater-item-header">
+              <span class="link-badge-preview">${getPlatformIconSvg(platform)} ${escapeHtml(displayLabel)}</span>
+              <button type="button" class="btn-remove" onclick="removeLink(${idx})">Remove</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Platform</label>
+                <select class="form-input" onchange="updateLinkPlatform(${idx}, this.value)">
+                  ${Object.entries(LINK_PLATFORMS).map(([key, info]) => `
+                    <option value="${key}" ${platform === key ? 'selected' : ''}>${escapeHtml(info.emoji + ' ' + info.label)}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Label</label>
+                <input class="form-input" type="text" value="${escapeHtml(lk.label || '')}" placeholder="${escapeHtml(LINK_PLATFORMS[platform]?.label || 'Label')}" maxlength="80" oninput="state.links[${idx}].label = this.value">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">URL</label>
+              <input class="form-input" type="url" value="${escapeHtml(lk.url || '')}" placeholder="https://..." oninput="updateLinkUrl(${idx}, this.value)">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPublications() {
+      if (!state.publications) state.publications = [];
+      if (!state.publications.length) {
+        publicationsListEl.innerHTML = `<p class="form-hint">No publications added yet — fetch from ORCID / DOI above or click "+ Add Paper" ✏️</p>`;
+        return;
+      }
+      publicationsListEl.innerHTML = state.publications.map((pub, idx) => `
+        <div class="repeater-item">
+          <div class="repeater-item-header">
+            <span class="repeater-item-title">Publication #${idx + 1}</span>
+            <button type="button" class="btn-remove" onclick="removePublication(${idx})">Remove</button>
+          </div>
+          <div class="form-group">
+            <div class="field-label-row">
+              <label class="form-label" for="pub-title-${idx}">Title</label>
+              <button type="button" id="polish-pub-btn-${idx}" class="btn-ai-polish" onclick="handlePolishPublication(${idx})">✨ Polish with AI</button>
+            </div>
+            <input id="pub-title-${idx}" class="form-input" type="text" value="${escapeHtml(pub.title || '')}" placeholder="Paper title" oninput="state.publications[${idx}].title = this.value">
+            <div id="pub-ai-box-${idx}" class="ai-suggestion-box" aria-live="polite"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Authors</label>
+              <input class="form-input" type="text" value="${escapeHtml(pub.authors || '')}" placeholder="Eman Khalid, Dr. Sara Ahmed" oninput="state.publications[${idx}].authors = this.value">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Year</label>
+              <input class="form-input" type="text" value="${escapeHtml(pub.year || '')}" placeholder="2025" maxlength="20" oninput="state.publications[${idx}].year = this.value">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Journal / Venue <span class="form-hint">(optional)</span></label>
+              <input class="form-input" type="text" value="${escapeHtml(pub.journal || '')}" placeholder="Conference or Journal" oninput="state.publications[${idx}].journal = this.value">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Paper Link / DOI URL <span class="form-hint">(optional)</span></label>
+              <input class="form-input" type="url" value="${escapeHtml(pub.url || '')}" placeholder="https://doi.org/..." oninput="state.publications[${idx}].url = this.value">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.removeLink = (idx) => { state.links.splice(idx, 1); renderLinks(); };
+    window.removePublication = (idx) => { state.publications.splice(idx, 1); renderPublications(); };
+    window.updateLinkPlatform = (idx, val) => {
+      if (!state.links[idx]) return;
+      state.links[idx].platform = val;
+      if (!state.links[idx].label && LINK_PLATFORMS[val] && val !== 'other') {
+        state.links[idx].label = LINK_PLATFORMS[val].label;
+      }
+      renderLinks();
+    };
+    window.updateLinkUrl = (idx, val) => {
+      if (!state.links[idx]) return;
+      state.links[idx].url = val;
+    };
 
     window.removeEducation = (idx) => { state.education.splice(idx, 1); renderEducation(); };
     window.removeSkill = (idx) => { state.skills.splice(idx, 1); renderSkills(); };
@@ -476,6 +681,293 @@
       });
     };
 
+    window.handlePolishPublication = (idx) => {
+      const inputEl = document.getElementById(`pub-title-${idx}`);
+      const boxEl = document.getElementById(`pub-ai-box-${idx}`);
+      const btnEl = document.getElementById(`polish-pub-btn-${idx}`);
+      if (!inputEl || !boxEl || !btnEl) return;
+
+      runAiPolish({
+        buttonEl: btnEl,
+        boxEl,
+        text: inputEl.value,
+        kind: 'publication',
+        onApprove: (suggestion) => {
+          inputEl.value = suggestion;
+          if (state.publications[idx]) {
+            state.publications[idx].title = suggestion;
+          }
+        }
+      });
+    };
+
+    // ==================== MODE TOGGLE TABS ====================
+    function setSectionMode(section, mode) {
+      document.querySelectorAll(`.mode-tab-btn[data-section="${section}"]`).forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      const linkPanel = document.getElementById(`${section}-mode-link`);
+      const manualPanel = document.getElementById(`${section}-mode-manual`);
+      if (linkPanel) linkPanel.style.display = mode === 'link' ? 'block' : 'none';
+      if (manualPanel) manualPanel.style.display = mode === 'manual' ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.mode-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setSectionMode(btn.dataset.section, btn.dataset.mode);
+      });
+    });
+
+    // ==================== PROFILE LINKS HANDLERS ====================
+    const quickLinkUrlEl = document.getElementById('quick-link-url');
+    const quickLinkPlatformEl = document.getElementById('quick-link-platform');
+    const quickLinkCustomWrap = document.getElementById('quick-link-custom-wrap');
+    const quickLinkLabelEl = document.getElementById('quick-link-label');
+
+    quickLinkPlatformEl.addEventListener('change', () => {
+      quickLinkCustomWrap.style.display = quickLinkPlatformEl.value === 'other' ? 'block' : 'none';
+    });
+
+    document.getElementById('add-quick-link-btn').addEventListener('click', () => {
+      let rawUrl = quickLinkUrlEl.value.trim();
+      if (!rawUrl) {
+        showToast('Please paste a profile link URL first 🌸');
+        quickLinkUrlEl.focus();
+        return;
+      }
+      if (!/^https?:\/\//i.test(rawUrl)) {
+        rawUrl = `https://${rawUrl}`;
+      }
+      const safeUrl = sanitizeClientUrl(rawUrl);
+      if (!safeUrl) {
+        showToast('Oops, please enter a valid http/https link 🌸');
+        quickLinkUrlEl.focus();
+        return;
+      }
+      const selectedPlat = quickLinkPlatformEl.value;
+      const platform = selectedPlat === 'auto' ? detectPlatformFromUrl(safeUrl) : selectedPlat;
+      const label = platform === 'other'
+        ? (quickLinkLabelEl.value.trim() || 'Link')
+        : (LINK_PLATFORMS[platform]?.label || 'Link');
+
+      if (!state.links) state.links = [];
+      state.links.push({ platform, label, url: safeUrl });
+      quickLinkUrlEl.value = '';
+      quickLinkLabelEl.value = '';
+      quickLinkPlatformEl.value = 'auto';
+      quickLinkCustomWrap.style.display = 'none';
+      renderLinks();
+      showToast(`Added ${label} link! 🔗`);
+    });
+
+    document.getElementById('add-manual-link-btn').addEventListener('click', () => {
+      if (!state.links) state.links = [];
+      state.links.push({ platform: 'other', label: '', url: '' });
+      renderLinks();
+    });
+
+    // ==================== GITHUB REPOS IMPORTER ====================
+    const fetchGithubBtn = document.getElementById('fetch-github-btn');
+    const githubUsernameInput = document.getElementById('github-username-input');
+    const githubAlertEl = document.getElementById('github-import-alert');
+    const githubResultsEl = document.getElementById('github-import-results');
+    const githubActionsEl = document.getElementById('github-import-actions');
+    let fetchedGithubRepos = [];
+
+    function showImportFallback(alertEl, message, section) {
+      alertEl.textContent = message;
+      alertEl.style.display = 'block';
+      setSectionMode(section, 'manual');
+    }
+
+    fetchGithubBtn.addEventListener('click', async () => {
+      const username = githubUsernameInput.value.trim();
+      githubAlertEl.style.display = 'none';
+      githubResultsEl.style.display = 'none';
+      githubActionsEl.style.display = 'none';
+      fetchedGithubRepos = [];
+
+      if (!username) {
+        githubAlertEl.textContent = 'Please paste your GitHub username first 🌸';
+        githubAlertEl.style.display = 'block';
+        return;
+      }
+
+      fetchGithubBtn.disabled = true;
+      fetchGithubBtn.textContent = 'Fetching… ✨';
+      try {
+        const res = await importGithubRepos(username);
+        if (!res.ok) {
+          showImportFallback(
+            githubAlertEl,
+            res.data?.error || 'Could not fetch GitHub repos right now — you can add your project manually below 🌸',
+            'projects'
+          );
+          return;
+        }
+        const repos = Array.isArray(res.data?.repos) ? res.data.repos : [];
+        if (!repos.length) {
+          showImportFallback(
+            githubAlertEl,
+            'No public repositories found for that username — you can add your projects manually below 🌸',
+            'projects'
+          );
+          return;
+        }
+
+        fetchedGithubRepos = repos;
+        githubResultsEl.innerHTML = repos.map((repo, idx) => `
+          <label class="import-result-item">
+            <input type="checkbox" class="github-repo-check" data-idx="${idx}" checked>
+            <div>
+              <div class="import-result-title">${escapeHtml(repo.name)}${repo.language ? ` · <span style="color: var(--rose-deep); font-weight: 500;">${escapeHtml(repo.language)}</span>` : ''}</div>
+              ${repo.description ? `<div class="import-result-meta">${escapeHtml(repo.description)}</div>` : '<div class="import-result-meta">No description yet — you can write one or polish with AI!</div>'}
+            </div>
+          </label>
+        `).join('');
+        githubResultsEl.style.display = 'flex';
+        githubActionsEl.style.display = 'flex';
+      } catch (_) {
+        showImportFallback(
+          githubAlertEl,
+          'We couldn\'t reach GitHub right now — you can still add your projects manually below 🌸',
+          'projects'
+        );
+      } finally {
+        fetchGithubBtn.disabled = false;
+        fetchGithubBtn.textContent = 'Fetch Public Repos 💻';
+      }
+    });
+
+    document.getElementById('apply-github-btn').addEventListener('click', () => {
+      const checked = Array.from(document.querySelectorAll('.github-repo-check:checked'))
+        .map((cb) => fetchedGithubRepos[Number(cb.dataset.idx)])
+        .filter(Boolean);
+
+      if (!checked.length) {
+        showToast('Tick at least one repo to add 🌸');
+        return;
+      }
+
+      // Remove empty placeholder project if present
+      state.projects = state.projects.filter((p) => p.title || p.description || p.tools || p.link);
+      for (const repo of checked) {
+        state.projects.push({
+          title: repo.name,
+          description: repo.description || '',
+          tools: repo.language || '',
+          link: repo.link || ''
+        });
+      }
+      renderProjects();
+      githubResultsEl.style.display = 'none';
+      githubActionsEl.style.display = 'none';
+      showToast(`Added ${checked.length} project${checked.length === 1 ? '' : 's'}! 💻`);
+    });
+
+    // ==================== PUBLICATIONS IMPORTER (ORCID / Crossref) ====================
+    const fetchPubsBtn = document.getElementById('fetch-pubs-btn');
+    const orcidInput = document.getElementById('orcid-input');
+    const doiInput = document.getElementById('doi-input');
+    const pubsAlertEl = document.getElementById('pubs-import-alert');
+    const pubsResultsEl = document.getElementById('pubs-import-results');
+    const pubsActionsEl = document.getElementById('pubs-import-actions');
+    let fetchedPubs = [];
+
+    fetchPubsBtn.addEventListener('click', async () => {
+      const orcid = orcidInput.value.trim();
+      const dois = doiInput.value.trim();
+      pubsAlertEl.style.display = 'none';
+      pubsResultsEl.style.display = 'none';
+      pubsActionsEl.style.display = 'none';
+      fetchedPubs = [];
+
+      if (!orcid && !dois) {
+        pubsAlertEl.textContent = 'Please paste an ORCID iD or at least one DOI first 🌸';
+        pubsAlertEl.style.display = 'block';
+        return;
+      }
+
+      fetchPubsBtn.disabled = true;
+      fetchPubsBtn.textContent = 'Fetching… ✨';
+      try {
+        const res = await importPublications({ orcid, dois });
+        if (!res.ok) {
+          showImportFallback(
+            pubsAlertEl,
+            res.data?.error || 'Could not fetch publications right now — you can add your papers manually below 🌸',
+            'publications'
+          );
+          return;
+        }
+        const pubs = Array.isArray(res.data?.publications) ? res.data.publications : [];
+        if (!pubs.length) {
+          showImportFallback(
+            pubsAlertEl,
+            'No publications were found for that ORCID / DOI — you can add your papers manually below 🌸',
+            'publications'
+          );
+          return;
+        }
+
+        fetchedPubs = pubs;
+        pubsResultsEl.innerHTML = pubs.map((pub, idx) => `
+          <label class="import-result-item">
+            <input type="checkbox" class="pub-import-check" data-idx="${idx}" checked>
+            <div>
+              <div class="import-result-title">${escapeHtml(pub.title)}</div>
+              <div class="import-result-meta">${[pub.authors, pub.journal, pub.year].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+            </div>
+          </label>
+        `).join('');
+        pubsResultsEl.style.display = 'flex';
+        pubsActionsEl.style.display = 'flex';
+      } catch (_) {
+        showImportFallback(
+          pubsAlertEl,
+          'We couldn\'t fetch publications right now — you can still add your papers manually below 🌸',
+          'publications'
+        );
+      } finally {
+        fetchPubsBtn.disabled = false;
+        fetchPubsBtn.textContent = 'Fetch Papers 📚';
+      }
+    });
+
+    document.getElementById('apply-pubs-btn').addEventListener('click', () => {
+      const checked = Array.from(document.querySelectorAll('.pub-import-check:checked'))
+        .map((cb) => fetchedPubs[Number(cb.dataset.idx)])
+        .filter(Boolean);
+
+      if (!checked.length) {
+        showToast('Tick at least one paper to add 🌸');
+        return;
+      }
+
+      if (!state.publications) state.publications = [];
+      for (const pub of checked) {
+        state.publications.push({
+          title: pub.title || '',
+          authors: pub.authors || '',
+          year: pub.year || '',
+          journal: pub.journal || '',
+          doi: pub.doi || '',
+          url: pub.url || '',
+          source: pub.source || 'manual'
+        });
+      }
+      renderPublications();
+      pubsResultsEl.style.display = 'none';
+      pubsActionsEl.style.display = 'none';
+      showToast(`Added ${checked.length} publication${checked.length === 1 ? '' : 's'}! 📚`);
+    });
+
+    document.getElementById('add-publication-btn').addEventListener('click', () => {
+      if (!state.publications) state.publications = [];
+      state.publications.push({ title: '', authors: '', year: '', journal: '', doi: '', url: '', source: 'manual' });
+      renderPublications();
+    });
+
     document.getElementById('add-education-btn').addEventListener('click', () => {
       state.education.push({ degree: '', institute: '', dates: '' });
       renderEducation();
@@ -566,9 +1058,11 @@
       taglineEl.value = state.tagline || '';
       bioEl.value = state.bio || '';
       renderAvatarPreview();
+      renderLinks();
       renderEducation();
       renderSkills();
       renderProjects();
+      renderPublications();
       renderExperience();
     }
 
@@ -631,6 +1125,8 @@
         skills: state.skills,
         projects: state.projects,
         experience: state.experience,
+        links: state.links || [],
+        publications: state.publications || [],
         template: state.template || 'blossom',
         published: Boolean(state.published)
       };

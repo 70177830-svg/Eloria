@@ -104,6 +104,9 @@
               <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="blossom">Blossom 🌸</button>
               <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="lavender">Lavender 💜</button>
               <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="petal">Petal 🤍</button>
+              <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="executive">Executive 💼</button>
+              <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="midnight">Midnight 🌙</button>
+              <button type="button" class="segmented-btn tpl-switch-btn" data-tpl="studio">Studio 🧩</button>
             </div>
           </div>
 
@@ -139,7 +142,7 @@
                 id="publish-slug-input"
                 class="form-input"
                 type="text"
-                placeholder="ayesha-khan"
+                placeholder="eman-khalid"
                 maxlength="60"
                 autocomplete="off"
                 spellcheck="false"
@@ -149,7 +152,7 @@
             <button id="unpublish-btn" type="button" class="btn btn-secondary" style="display: none;">Unpublish (Draft) 🌷</button>
           </div>
           <p class="form-hint" style="margin-top: 8px;">
-            Example: <code>ayesha-khan</code> or <code>sana-2026</code>. Once published, anyone can visit your link without logging in ✨
+            Example: <code>eman-khalid</code> or <code>sana-2026</code>. Once published, anyone can visit your link without logging in ✨
           </p>
         </section>
 
@@ -288,7 +291,7 @@
       }
 
       if (!STRICT_SLUG_REGEX.test(chosenSlug)) {
-        setBannerMessage(publishAlert, 'error', 'Oops, use only lowercase letters, numbers, and dashes for your link name (like ayesha-khan) 🌸');
+        setBannerMessage(publishAlert, 'error', 'Oops, use only lowercase letters, numbers, and dashes for your link name (like eman-khalid) 🌸');
         publishSlugInput.focus();
         publishSlugInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;

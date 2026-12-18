@@ -6,10 +6,10 @@ Eloria is an AI portfolio builder for university students and fresh graduates, b
 1. **Home** (`/`)
 2. **Log In / Sign Up** (`/login`, `/signup`)
 3. **Create Portfolio** (`/create`)
-4. **Choose Template** (`/templates`) — Blossom 🌸, Lavender Dream 💜, Petal Minimal 🤍
+4. **Choose Template** (`/templates`) — Basic: Blossom 🌸, Lavender Dream 💜, Petal Minimal 🤍 · Professional: Executive 💼, Midnight 🌙, Studio 🧩
 5. **Preview & Publish** (`/preview`)
 6. **My Portfolio Dashboard** (`/dashboard`)
-7. **Public Portfolio** (`/p/ayesha-khan`)
+7. **Public Portfolio** (`/p/eman-khalid`)
 8. **Cute 404 Page** (any unknown URL)
 
 ## How to Run Locally
